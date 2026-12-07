@@ -1,0 +1,345 @@
+---
+import { fullName } from "@/constants/constants";
+import { languages } from "@/i18n/ui";
+import {
+    getLangFromUrl,
+    getLocalizedPath,
+    useTranslations,
+    type Lang,
+} from "@/i18n/utils";
+
+interface Props {
+    lang: string;
+}
+
+const { lang } = Astro.props;
+const currentLang = (lang in languages ? lang : getLangFromUrl(Astro.url)) as Lang;
+const t = useTranslations(currentLang);
+const shortYear = String(new Date().getFullYear()).slice(-2);
+
+const navItems = [
+    { id: "projects", label: t.nav.projects },
+    { id: "archive", label: t.nav.archive },
+    { id: "services", label: t.nav.services },
+    { id: "about", label: t.nav.about },
+    { id: "contact", label: t.nav.contact },
+];
+
+const langOptions = (["es", "cat", "en"] as const).map((code) => ({
+    code,
+    label: languages[code],
+    short: code.toUpperCase(),
+    href: getLocalizedPath(Astro.url.pathname, code),
+}));
+---
+
+<header
+    class="fixed top-0 left-0 right-0 z-50 bg-(--background)/90 backdrop-blur-md transition-colors duration-300"
+>
+    <nav
+        aria-label="Primary"
+        class="w-full h-16 px-6 md:px-10 flex items-center justify-between gap-4"
+    >
+        <a
+            href={`/${currentLang}/`}
+            class="font-bold text-sm md:text-base tracking-tight text-(--primary) whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+        >
+            {fullName} © {shortYear}
+        </a>
+
+        <div class="flex items-center gap-4 md:gap-6 lg:gap-8">
+            <div class="hidden md:flex items-center gap-6 lg:gap-8">
+                {
+                    navItems.map((item) => (
+                        <a
+                            href={`#${item.id}`}
+                            class="font-normal text-sm md:text-base text-(--primary) hover:text-secondary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                        >
+                            {item.label}
+                        </a>
+                    ))
+                }
+            </div>
+
+            <div class="flex items-center gap-3 md:gap-4">
+                <button
+                    id="theme-toggle"
+                    type="button"
+                    aria-label={t.nav.toggleTheme}
+                    aria-pressed="false"
+                    class="inline-flex items-center justify-center p-1.5 text-(--primary) hover:text-secondary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                >
+                    <svg
+                        class="block dark:hidden w-[18px] h-[18px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                    <svg
+                        class="hidden dark:block w-[18px] h-[18px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                </button>
+
+                <div class="relative">
+                    <button
+                        id="lang-toggle"
+                        type="button"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="lang-menu"
+                        aria-label={t.nav.changeLanguage}
+                        class="inline-flex items-center gap-1 px-1.5 py-1 text-sm font-normal text-(--primary) hover:text-secondary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    >
+                        <span>{currentLang.toUpperCase()}</span>
+                        <svg
+                            class="w-3.5 h-3.5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
+
+                    <div
+                        id="lang-menu"
+                        role="menu"
+                        class="hidden absolute right-0 mt-2 min-w-32 rounded-md border border-(--primary)/15 bg-(--background) py-1 shadow-sm"
+                    >
+                        {
+                            langOptions.map((option) => (
+                                <a
+                                    href={option.href}
+                                    role="menuitem"
+                                    aria-current={
+                                        option.code === currentLang
+                                            ? "page"
+                                            : undefined
+                                    }
+                                    class:list={[
+                                        "block px-3 py-1.5 text-sm transition-colors hover:text-secondary",
+                                        option.code === currentLang
+                                            ? "text-secondary font-bold"
+                                            : "font-normal text-(--primary)",
+                                    ]}
+                                >
+                                    {option.label}
+                                </a>
+                            ))
+                        }
+                    </div>
+                </div>
+
+                <button
+                    id="mobile-menu-toggle"
+                    type="button"
+                    class="md:hidden inline-flex items-center justify-center p-1.5 text-(--primary) hover:text-secondary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    aria-expanded="false"
+                    aria-controls="mobile-menu"
+                    aria-label={t.nav.openMenu}
+                    data-open-label={t.nav.openMenu}
+                    data-close-label={t.nav.closeMenu}
+                >
+                    <svg
+                        id="mobile-icon-open"
+                        class="block w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <line x1="4" x2="20" y1="8" y2="8"></line>
+                        <line x1="4" x2="20" y1="16" y2="16"></line>
+                    </svg>
+                    <svg
+                        id="mobile-icon-close"
+                        class="hidden w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div
+        id="mobile-menu"
+        class="hidden md:hidden border-t border-(--primary)/10 bg-(--background) px-6 py-4"
+    >
+        <ul class="flex flex-col gap-3">
+            {
+                navItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            data-mobile-nav-link
+                            class="block py-1 font-normal text-base text-(--primary) hover:text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</header>
+
+<script>
+    let navAbortController: AbortController | null = null;
+
+    const initNavbar = () => {
+        navAbortController?.abort();
+        navAbortController = new AbortController();
+        const { signal } = navAbortController;
+
+        const themeToggle = document.getElementById("theme-toggle");
+        const langToggle = document.getElementById("lang-toggle");
+        const langMenu = document.getElementById("lang-menu");
+        const mobileToggle = document.getElementById("mobile-menu-toggle");
+        const mobileMenu = document.getElementById("mobile-menu");
+        const mobileIconOpen = document.getElementById("mobile-icon-open");
+        const mobileIconClose = document.getElementById("mobile-icon-close");
+
+        const syncThemeAria = () => {
+            if (!themeToggle) return;
+            const isDark = document.documentElement.classList.contains("dark");
+            themeToggle.setAttribute("aria-pressed", String(isDark));
+        };
+
+        const setLangMenuOpen = (open: boolean) => {
+            if (!langToggle || !langMenu) return;
+            langMenu.classList.toggle("hidden", !open);
+            langToggle.setAttribute("aria-expanded", String(open));
+        };
+
+        const setMobileMenuOpen = (open: boolean) => {
+            if (!mobileToggle || !mobileMenu) return;
+            mobileMenu.classList.toggle("hidden", !open);
+            mobileToggle.setAttribute("aria-expanded", String(open));
+            mobileIconOpen?.classList.toggle("hidden", open);
+            mobileIconOpen?.classList.toggle("block", !open);
+            mobileIconClose?.classList.toggle("hidden", !open);
+            mobileIconClose?.classList.toggle("block", open);
+            const openLabel = mobileToggle.dataset.openLabel || "Open menu";
+            const closeLabel = mobileToggle.dataset.closeLabel || "Close menu";
+            mobileToggle.setAttribute(
+                "aria-label",
+                open ? closeLabel : openLabel,
+            );
+        };
+
+        syncThemeAria();
+
+        themeToggle?.addEventListener(
+            "click",
+            () => {
+                const isDark = document.documentElement.classList.toggle("dark");
+                localStorage.setItem("theme", isDark ? "dark" : "light");
+                syncThemeAria();
+            },
+            { signal },
+        );
+
+        langToggle?.addEventListener(
+            "click",
+            (event) => {
+                event.stopPropagation();
+                const isOpen =
+                    langToggle.getAttribute("aria-expanded") === "true";
+                setMobileMenuOpen(false);
+                setLangMenuOpen(!isOpen);
+            },
+            { signal },
+        );
+
+        mobileToggle?.addEventListener(
+            "click",
+            (event) => {
+                event.stopPropagation();
+                const isOpen =
+                    mobileToggle.getAttribute("aria-expanded") === "true";
+                setLangMenuOpen(false);
+                setMobileMenuOpen(!isOpen);
+            },
+            { signal },
+        );
+
+        document.querySelectorAll("[data-mobile-nav-link]").forEach((link) => {
+            link.addEventListener(
+                "click",
+                () => {
+                    setMobileMenuOpen(false);
+                },
+                { signal },
+            );
+        });
+
+        document.addEventListener(
+            "click",
+            (event) => {
+                const target = event.target as Node | null;
+                if (
+                    target &&
+                    langMenu &&
+                    langToggle &&
+                    !langMenu.contains(target) &&
+                    !langToggle.contains(target)
+                ) {
+                    setLangMenuOpen(false);
+                }
+            },
+            { signal },
+        );
+
+        document.addEventListener(
+            "keydown",
+            (event) => {
+                if (event.key === "Escape") {
+                    setLangMenuOpen(false);
+                    setMobileMenuOpen(false);
+                }
+            },
+            { signal },
+        );
+    };
+
+    document.addEventListener("astro:page-load", initNavbar);
+</script>

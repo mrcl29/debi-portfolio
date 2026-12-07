@@ -14,3 +14,12 @@ export function getLangFromUrl(url: URL): Lang {
   if (lang && lang in ui) return lang as Lang;
   return defaultLang as Lang;
 }
+
+export function getLocalizedPath(pathname: string, targetLang: Lang): string {
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length > 0 && segments[0] in ui) {
+    segments[0] = targetLang;
+    return `/${segments.join('/')}/`;
+  }
+  return `/${targetLang}/`;
+}
