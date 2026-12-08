@@ -28,6 +28,12 @@ export interface ContactSectionContent {
   opensInNewWindow: string;
 }
 
+export interface FooterContent {
+  rightsReserved: string;
+  designedBy: string;
+  andDevelopedBy: string;
+}
+
 export interface PageContent {
   title: string;
 }
@@ -44,5 +50,6 @@ export default interface LangDict {
   sections: SectionsContent;
   landingIntro: IntroSectionContent;
   contact: ContactSectionContent;
+  footer: FooterContent;
   pages: PageMap;
 }

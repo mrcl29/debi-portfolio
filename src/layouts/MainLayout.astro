@@ -2,6 +2,7 @@
 import { ownerName } from "@/constants/constants";
 import IntroAnimation from "@/components/IntroAnimation.astro";
 import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
 import type { LandingSection } from "@/constants/sections";
 import { ClientRouter } from "astro:transitions";
 import "@/styles/global.css";
@@ -56,6 +57,7 @@ const {
         <main class="relative pt-16">
             <slot />
         </main>
+        <Footer lang={lang} />
         <Analytics />
         <SpeedInsights />
     </body>

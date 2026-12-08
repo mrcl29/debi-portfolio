@@ -45,6 +45,11 @@ export const ui: Record<keyof typeof languages, langDict> = {
             submitLabel: 'Enviar mensaje',
             opensInNewWindow: 'abre en una nueva ventana',
         },
+        footer: {
+            rightsReserved: 'Todos los derechos reservados',
+            designedBy: 'Diseñado por',
+            andDevelopedBy: 'y desarrollado por',
+        },
         pages: {
             index: {
                 title: 'Inicio',
@@ -85,6 +90,11 @@ export const ui: Record<keyof typeof languages, langDict> = {
             submitLabel: 'Send message',
             opensInNewWindow: 'opens in a new window',
         },
+        footer: {
+            rightsReserved: 'All rights reserved',
+            designedBy: 'Designed by',
+            andDevelopedBy: 'and developed by',
+        },
         pages: {
             index: {
                 title: 'Home',
@@ -124,6 +134,11 @@ export const ui: Record<keyof typeof languages, langDict> = {
             messageLabel: 'Explica\'m el teu projecte',
             submitLabel: 'Enviar missatge',
             opensInNewWindow: 's\'obre en una finestra nova',
+        },
+        footer: {
+            rightsReserved: 'Tots els drets reservats',
+            designedBy: 'Dissenyat per',
+            andDevelopedBy: 'i desenvolupat per',
         },
         pages: {
             index: {
