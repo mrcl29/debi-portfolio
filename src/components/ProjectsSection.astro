@@ -1,0 +1,95 @@
+---
+import { Image } from "astro:assets";
+import { projects, type LocaleKey } from "@/constants/projects";
+import { getLandingSection, type LandingSection } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+
+interface Props {
+    lang: string;
+    section?: LandingSection;
+}
+
+const { lang, section } = Astro.props;
+const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
+const t = useTranslations(lang);
+const currentSection = section ?? getLandingSection(t, "projects");
+---
+
+<section id={currentSection.id} class="w-full scroll-mt-16">
+    <header class="w-full overflow-x-clip px-[5%] pt-[5dvh] pb-[2dvh]">
+        <h2 class="heading-upper text-left text-(--primary) text-[clamp(3rem,11vw,197.1px)] xl:text-[160px] leading-none">
+            {currentSection.title}
+        </h2>
+    </header>
+
+    {projects.map((project, index) => {
+        const projectNumber = index + 1;
+        const isEven = projectNumber % 2 === 0;
+
+        return (
+            <article class="w-full lg:min-h-[calc(100dvh-4rem)] px-[5%] py-[3dvh] flex items-center">
+                <div
+                    class={`w-full flex flex-col gap-6 lg:gap-[3%] lg:items-end ${
+                        isEven ? "lg:flex-row-reverse" : "lg:flex-row"
+                    }`}
+                >
+                    <figure class="relative w-full lg:w-[min(70%,calc((85dvh-4rem)*3/2))] aspect-3/2 shrink-0 overflow-hidden bg-black">
+                        {typeof project.image === "string" ? (
+                            <img
+                                src={project.image}
+                                alt={project.imageAlt[locale]}
+                                loading="lazy"
+                                decoding="async"
+                                class="h-full w-full object-cover"
+                            />
+                        ) : project.image ? (
+                            <Image
+                                src={project.image}
+                                alt={project.imageAlt[locale]}
+                                class="h-full w-full object-cover"
+                            />
+                        ) : null}
+
+                        <figcaption
+                            class={`absolute bottom-4 z-10 max-w-[85%] text-[11px] font-bold ${
+                                isEven
+                                    ? "left-4 text-left text-black" //"left-4 lg:left-auto lg:right-4 lg:text-right"
+                                    : "text-white left-4 text-left"
+                            }`}
+                        >
+                            ({projectNumber}) {project.caption[locale]}
+                        </figcaption>
+                    </figure>
+
+                    <div
+                        class={`flex-1 min-w-0 flex flex-col gap-3 ${
+                            isEven
+                                ? "text-left items-start lg:text-right lg:items-end"
+                                : "text-left items-start"
+                        }`}
+                    >
+                        <p class="text-[10.8px] font-bold leading-snug text-(--primary)">
+                            {project.overline[locale]}
+                        </p>
+                        <h3 class="text-[26px] md:text-[33.1px] font-bold leading-[1.1] text-(--primary)">
+                            {project.title[locale]}
+                        </h3>
+                        <p class="text-[15.1px] font-normal leading-snug text-(--primary)">
+                            {project.subtitle[locale]}
+                        </p>
+                        <p class="text-[15.1px] font-normal leading-relaxed text-(--primary)">
+                            {project.description[locale]}
+                        </p>
+                        <a
+                            href={project.href}
+                            class="mt-1 inline-block text-[10.8px] font-bold text-(--primary) underline decoration-black dark:decoration-white underline-offset-4 transition-colors hover:text-secondary hover:decoration-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                        >
+                            {project.linkLabel[locale]}
+                        </a>
+                    </div>
+                </div>
+            </article>
+        );
+    })}
+</section>

@@ -2,6 +2,7 @@
 import { ownerName } from "@/constants/constants";
 import IntroAnimation from "@/components/IntroAnimation.astro";
 import Navbar from "@/components/Navbar.astro";
+import type { LandingSection } from "@/constants/sections";
 import { ClientRouter } from "astro:transitions";
 import "@/styles/global.css";
 import Analytics from "@vercel/analytics/astro";
@@ -11,12 +12,14 @@ interface Props {
     title: string;
     lang: string;
     description?: string;
+    sections?: LandingSection[];
 }
 
 const {
     title,
     lang,
     description = `${ownerName} Portfolio`,
+    sections,
 } = Astro.props;
 ---
 
@@ -49,7 +52,7 @@ const {
     </head>
     <body>
         <IntroAnimation />
-        <Navbar lang={lang} />
+        <Navbar lang={lang} sections={sections} />
         <main class="relative pt-16">
             <slot />
         </main>

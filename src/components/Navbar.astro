@@ -1,5 +1,6 @@
 ---
 import { fullName, shortYear } from "@/constants/constants";
+import { getLandingSections, type LandingSection } from "@/constants/sections";
 import { languages } from "@/i18n/ui";
 import {
     getLangFromUrl,
@@ -10,19 +11,14 @@ import {
 
 interface Props {
     lang: string;
+    sections?: LandingSection[];
 }
 
-const { lang } = Astro.props;
+const { lang, sections } = Astro.props;
 const currentLang = (lang in languages ? lang : getLangFromUrl(Astro.url)) as Lang;
 const t = useTranslations(currentLang);
 
-const navItems = [
-    { id: "projects", label: t.nav.projects },
-    { id: "archive", label: t.nav.archive },
-    { id: "services", label: t.nav.services },
-    { id: "about", label: t.nav.about },
-    { id: "contact", label: t.nav.contact },
-];
+const navItems = sections ?? getLandingSections(t);
 
 const langOptions = (["es", "cat", "en"] as const).map((code) => ({
     code,
@@ -54,7 +50,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                             href={`#${item.id}`}
                             class="font-normal text-sm md:text-base text-(--primary) hover:text-secondary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                         >
-                            {item.label}
+                            {item.title}
                         </a>
                     ))
                 }
@@ -69,7 +65,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                     class="inline-flex items-center justify-center p-1.5 text-(--primary) hover:text-secondary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
                     <svg
-                        class="block dark:hidden w-[18px] h-[18px]"
+                        class="block dark:hidden w-4.5 h-4.5"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -81,7 +77,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
                     </svg>
                     <svg
-                        class="hidden dark:block w-[18px] h-[18px]"
+                        class="hidden dark:block w-4.5 h-4.5"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -212,7 +208,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                             data-mobile-nav-link
                             class="block py-1 font-normal text-base text-(--primary) hover:text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                         >
-                            {item.label}
+                            {item.title}
                         </a>
                     </li>
                 ))

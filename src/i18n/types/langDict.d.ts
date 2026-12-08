@@ -1,11 +1,9 @@
 // src/i18n/types/langDict.d.ts
+import type { LandingSectionId } from "@/constants/sections";
+
+export type SectionsContent = Record<LandingSectionId, string>;
 
 export interface NavContent {
-  projects: string;
-  archive: string;
-  services: string;
-  about: string;
-  contact: string;
   toggleTheme: string;
   changeLanguage: string;
   openMenu: string;
@@ -34,6 +32,7 @@ export default interface LangDict {
     phrases: [string, string];
   };
   nav: NavContent;
+  sections: SectionsContent;
   landingIntro: IntroSectionContent;
   pages: PageMap;
 }

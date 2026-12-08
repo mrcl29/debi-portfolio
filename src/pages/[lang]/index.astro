@@ -2,6 +2,9 @@
 // src/pages/[lang]/index.astro
 import MainLayout from "@/layouts/MainLayout.astro";
 import LandingIntro from "@/components/LandingIntro.astro";
+import ProjectsSection from "@/components/ProjectsSection.astro";
+import ProcessSection from "@/components/ProcessSection.astro";
+import { getLandingSections } from "@/constants/sections";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 
@@ -14,27 +17,29 @@ export function getStaticPaths() {
 const lang = Astro.params.lang ?? defaultLang;
 const t = useTranslations(lang);
 
-const sections = [
-    { id: "projects", title: t.nav.projects },
-    { id: "archive", title: t.nav.archive },
-    { id: "services", title: t.nav.services },
-    { id: "about", title: t.nav.about },
-    { id: "contact", title: t.nav.contact },
-];
+const landingSections = getLandingSections(t);
 ---
 
-<MainLayout title={t.pages.index.title} lang={lang}>
+<MainLayout title={t.pages.index.title} lang={lang} sections={landingSections}>
     <LandingIntro lang={lang} />
-    {
-        sections.map((section) => (
-            <section
-                id={section.id}
-                class="min-h-screen scroll-mt-16 px-6 md:px-10 py-16"
-            >
-                <h2 class="heading-upper text-2xl md:text-4xl">
-                    {section.title}
-                </h2>
-            </section>
-        ))
-    }
+    <div class="mt-16 md:mt-24 flex flex-col gap-20 md:gap-32">
+        {
+            landingSections.map((section) =>
+                section.id === "projects" ? (
+                    <ProjectsSection lang={lang} section={section} />
+                ) : section.id === "process" ? (
+                    <ProcessSection lang={lang} section={section} />
+                ) : (
+                    <section
+                        id={section.id}
+                        class="min-h-screen scroll-mt-16 px-6 md:px-10 py-16"
+                    >
+                        <h2 class="heading-upper text-2xl md:text-4xl">
+                            {section.title}
+                        </h2>
+                    </section>
+                ),
+            )
+        }
+    </div>
 </MainLayout>

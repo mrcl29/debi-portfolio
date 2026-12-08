@@ -34,7 +34,7 @@ const marqueeDuration = `${Math.max(18, trackSlides.length * 6)}s`;
     </h1>
     <div class="w-full flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
         <div
-            class="w-full md:w-[min(100%,calc((90dvh_-_4rem)_*_4_/_5))] aspect-[4/5] self-start justify-self-start bg-black"
+            class="w-full md:w-[min(100%,calc((90dvh-4rem)*4/5))] aspect-4/5 self-start justify-self-start bg-black"
             aria-hidden="true"
         ></div>
 
@@ -98,7 +98,7 @@ const marqueeDuration = `${Math.max(18, trackSlides.length * 6)}s`;
                             >
                                 {trackSlides.map((slide) => (
                                     <div
-                                        class="h-full aspect-[4/5] shrink-0 overflow-hidden bg-secondary"
+                                        class="h-full aspect-4/5 shrink-0 overflow-hidden bg-secondary"
                                         aria-hidden={
                                             !slide.src ? "true" : undefined
                                         }

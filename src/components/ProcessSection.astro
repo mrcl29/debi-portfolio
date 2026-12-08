@@ -1,0 +1,48 @@
+---
+import { processSteps, type LocaleKey } from "@/constants/process";
+import { getLandingSection, type LandingSection } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+
+interface Props {
+    lang: string;
+    section?: LandingSection;
+}
+
+const { lang, section } = Astro.props;
+const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
+const t = useTranslations(lang);
+const currentSection = section ?? getLandingSection(t, "process");
+---
+
+<section id={currentSection.id} class="w-full scroll-mt-16">
+    <header class="w-full overflow-x-clip px-[5%] pt-[5dvh] pb-[5dvh]">
+        <h2
+            class="heading-upper text-left text-(--primary) text-[clamp(3rem,11vw,197.1px)] xl:text-[80px] leading-none"
+        >
+            {currentSection.title}
+        </h2>
+    </header>
+
+    <div class="w-full px-[5%] pb-[8dvh]">
+        <ol
+            class="w-full border-t-[1.84px] border-(--primary) pt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr gap-8 lg:gap-6"
+        >
+            {
+                processSteps.map((step, index) => (
+                    <li class="flex flex-col gap-5 min-w-0">
+                        <span class="text-[14px] font-bold leading-none text-(--primary)">
+                            ({index + 1})
+                        </span>
+                        <h3 class="text-[26px] md:text-[28px] font-bold leading-[1.1] text-(--primary)">
+                            {step.title[locale]}
+                        </h3>
+                        <p class="text-[15px] font-normal leading-relaxed text-[#6B6862]">
+                            {step.description[locale]}
+                        </p>
+                    </li>
+                ))
+            }
+        </ol>
+    </div>
+</section>
