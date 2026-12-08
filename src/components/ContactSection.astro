@@ -1,0 +1,143 @@
+---
+import { contactEmail, contactSocialLinks } from "@/constants/contact";
+import { getLandingSection, type LandingSection } from "@/constants/sections";
+import { useTranslations } from "@/i18n/utils";
+
+interface Props {
+    lang: string;
+    section?: LandingSection;
+}
+
+const { lang, section } = Astro.props;
+const t = useTranslations(lang);
+const currentSection = section ?? getLandingSection(t, "contact");
+
+const linkClass =
+    "inline-flex items-center text-[15px] md:text-[16px] font-medium text-(--primary) transition-colors hover:text-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--secondary)";
+const fieldLabelClass =
+    "text-[10px] font-bold leading-none text-(--primary)";
+const fieldInputClass =
+    "w-full bg-transparent border-0 border-b border-(--primary) py-1.5 text-[14px] md:text-[15px] font-medium text-(--primary) focus:outline-none focus:border-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--secondary) transition-colors";
+---
+
+<section
+    id={currentSection.id}
+    aria-label={currentSection.title}
+    class="w-full min-h-dvh lg:h-dvh overflow-x-clip px-[5%] py-[5dvh] grid grid-cols-1 lg:grid-rows-2 gap-12 lg:gap-0"
+>
+    <div class="w-full flex items-center justify-center text-center min-h-0">
+        <h2
+            class="w-full text-center font-extrabold text-(--primary) text-[clamp(2.5rem,min(9vw,16dvh),200px)] leading-[0.95] tracking-[-0.03em] text-balance"
+        >
+            {t.contact.headline}
+        </h2>
+    </div>
+
+    <div
+        class="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 content-center items-start min-h-0"
+    >
+        <div class="flex flex-col items-start gap-4 text-left">
+            <a href={`mailto:${contactEmail}`} class={linkClass}>
+                {contactEmail}
+            </a>
+
+            <ul class="flex flex-col items-start gap-3">
+                {
+                    contactSocialLinks.map((social) => (
+                        <li>
+                            <a
+                                href={social.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class={linkClass}
+                            >
+                                {social.title}
+                                <span class="sr-only">
+                                    {" "}
+                                    ({t.contact.opensInNewWindow})
+                                </span>
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+
+        <form data-contact-form class="w-full flex flex-col gap-6" novalidate>
+            <div class="w-full flex flex-col gap-2">
+                <label for="contact-name" class={fieldLabelClass}>
+                    {t.contact.nameLabel}
+                </label>
+                <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    class={fieldInputClass}
+                />
+            </div>
+
+            <div class="w-full flex flex-col gap-2">
+                <label for="contact-email" class={fieldLabelClass}>
+                    {t.contact.emailLabel}
+                </label>
+                <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    class={fieldInputClass}
+                />
+            </div>
+
+            <div class="w-full flex flex-col gap-2">
+                <label for="contact-message" class={fieldLabelClass}>
+                    {t.contact.messageLabel}
+                </label>
+                <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="3"
+                    class={`resize-none ${fieldInputClass}`}
+                ></textarea>
+            </div>
+
+            <div class="pt-2">
+                <button
+                    type="submit"
+                    class="cursor-pointer inline-flex items-center justify-center rounded-full bg-black dark:bg-white px-5 py-2.5 text-[16px] font-bold text-white dark:text-black transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                >
+                    {t.contact.submitLabel}
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    let contactController: AbortController | null = null;
+
+    function initContactForm() {
+        contactController?.abort();
+        contactController = new AbortController();
+        const { signal } = contactController;
+
+        const forms =
+            document.querySelectorAll<HTMLFormElement>("[data-contact-form]");
+
+        forms.forEach((form) => {
+            form.addEventListener(
+                "submit",
+                (event) => {
+                    event.preventDefault();
+                },
+                { signal },
+            );
+        });
+    }
+
+    document.addEventListener("astro:page-load", initContactForm);
+    if (document.readyState !== "loading") {
+        initContactForm();
+    }
+</script>

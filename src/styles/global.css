@@ -1,90 +1,18 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* PP Neue Machina INKTRAP */
+/* Inter (Variable) */
 @font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapLight.otf') format('opentype');
-  font-weight: 300;
+  font-family: 'Inter';
+  src: url('../assets/font/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapLightItalic.otf') format('opentype');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapRegular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapRegularItalic.otf') format('opentype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapUltrabold.otf') format('opentype');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapUltraboldItalic.otf') format('opentype');
-  font-weight: 800;
-  font-style: italic;
-  font-display: swap;
-}
-
-/* PP Neue Machina PLAIN */
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainLight.otf') format('opentype');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainLightItalic.otf') format('opentype');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainRegular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainRegularItalic.otf') format('opentype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainUltrabold.otf') format('opentype');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainUltraboldItalic.otf') format('opentype');
-  font-weight: 800;
+  font-family: 'Inter';
+  src: url('../assets/font/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
   font-style: italic;
   font-display: swap;
 }
@@ -93,9 +21,9 @@
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
   --color-background: var(--background);
-  --font-sans: 'PP Neue Machina Inktrap', sans-serif;
-  --font-ink: 'PP Neue Machina Inktrap', sans-serif;
-  --font-plain: 'PP Neue Machina Plain', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-ink: 'Inter', sans-serif;
+  --font-plain: 'Inter', sans-serif;
 }
 
 :root {
@@ -120,7 +48,8 @@ html,
 body {
   margin: 0;
   width: 100%;
-  font-family: 'PP Neue Machina Inktrap', sans-serif;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
   font-weight: 500;
   background-color: var(--background);
   color: var(--primary);

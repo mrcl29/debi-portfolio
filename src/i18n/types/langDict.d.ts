@@ -19,6 +19,15 @@ export interface IntroSectionContent {
   statement: string;
 }
 
+export interface ContactSectionContent {
+  headline: string;
+  nameLabel: string;
+  emailLabel: string;
+  messageLabel: string;
+  submitLabel: string;
+  opensInNewWindow: string;
+}
+
 export interface PageContent {
   title: string;
 }
@@ -34,5 +43,6 @@ export default interface LangDict {
   nav: NavContent;
   sections: SectionsContent;
   landingIntro: IntroSectionContent;
+  contact: ContactSectionContent;
   pages: PageMap;
 }

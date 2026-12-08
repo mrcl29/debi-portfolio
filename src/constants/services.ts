@@ -13,27 +13,27 @@ export const services: ServiceItem[] = [
     {
         id: "service-1",
         title: {
-            es: "Identidad de marca",
-            en: "Brand Identity",
-            cat: "Identitat de marca",
+            es: "Identidad corporativa",
+            en: "Identidad corporativa",
+            cat: "Identidad corporativa",
         },
         description: {
-            es: "Construcción de sistemas visuales completos: logotipo, tipografía, paleta cromática y aplicaciones.",
-            en: "Complete visual systems: logotype, typography, color palette, and brand applications.",
-            cat: "Construcció de sistemes visuals complets: logotip, tipografia, paleta cromàtica i aplicacions.",
+            es: "Logotipos // Sistemas visuales completos",
+            en: "Logotipos // Sistemas visuales completos",
+            cat: "Logotipos // Sistemas visuales completos",
         },
     },
     {
         id: "service-2",
         title: {
-            es: "Dirección de arte",
-            en: "Art Direction",
-            cat: "Direcció d'art",
+            es: "Branding",
+            en: "Branding",
+            cat: "Branding",
         },
         description: {
-            es: "Concepto visual, supervisión estética y coherencia gráfica para producciones y lanzamientos.",
-            en: "Visual concept, aesthetic direction, and graphic consistency for productions and launches.",
-            cat: "Concepte visual, supervisió estètica i coherència gràfica per a produccions i llançaments.",
+            es: "Estrategia // Naming  // Tono y voz de marca",
+            en: "Estrategia // Naming  // Tono y voz de marca",
+            cat: "Estrategia // Naming  // Tono y voz de marca",
         },
     },
     {
@@ -44,74 +44,74 @@ export const services: ServiceItem[] = [
             cat: "Disseny editorial",
         },
         description: {
-            es: "Maquetación, retículas y ritmo tipográfico para publicaciones impresas, catálogos y dosieres.",
-            en: "Layout, grids, and typographic rhythm for print publications, catalogs, and dossiers.",
-            cat: "Maquetació, retícules i ritme tipogràfic per a publicacions impreses, catàlegs i dossiers.",
+            es: "Libros // Revistas // Catálogos",
+            en: "Libros // Revistas // Catálogos",
+            cat: "Libros // Revistas // Catálogos",
         },
     },
     {
         id: "service-4",
+        title: {
+            es: "Presentaciones",
+            en: "Presentaciones",
+            cat: "Presentaciones",
+        },
+        description: {
+            es: "Documentos digitales",
+            en: "Documentos digitales",
+            cat: "Documentos digitales",
+        },
+    },
+    {
+        id: "service-5",
+        title: {
+            es: "Merchandising",
+            en: "Digital Design",
+            cat: "Disseny digital",
+        },
+        description: {
+            es: "Bolsas // Camisetas // Roll-ups",
+            en: "Bolsas // Camisetas // Roll-ups",
+            cat: "Bolsas // Camisetas // Roll-ups",
+        },
+    },
+    {
+        id: "service-6",
         title: {
             es: "Packaging",
             en: "Packaging",
             cat: "Packaging",
         },
         description: {
-            es: "Diseño estructural y gráfico de envases que conectan producto, materialidad y experiencia.",
-            en: "Structural and graphic packaging design connecting product, materiality, and experience.",
-            cat: "Disseny estructural i gràfic d'envasos que connecten producte, materialitat i experiència.",
-        },
-    },
-    {
-        id: "service-5",
-        title: {
-            es: "Diseño digital",
-            en: "Digital Design",
-            cat: "Disseny digital",
-        },
-        description: {
-            es: "Interfaces web claras y expresivas centradas en jerarquía, interacción y fidelidad visual.",
-            en: "Clear, expressive web interfaces focused on hierarchy, interaction, and visual fidelity.",
-            cat: "Interfícies web clares i expressives centrades en jerarquia, interacció i fidelitat visual.",
-        },
-    },
-    {
-        id: "service-6",
-        title: {
-            es: "Estrategia creativa",
-            en: "Creative Strategy",
-            cat: "Estratègia creativa",
-        },
-        description: {
-            es: "Investigación, posicionamiento y territorio conceptual para dar dirección sólida a cada proyecto.",
-            en: "Research, positioning, and conceptual territory to give every project a solid direction.",
-            cat: "Recerca, posicionament i territori conceptual per donar una direcció sòlida a cada projecte.",
+            es: "Envases // Etiquetas // Fajas",
+            en: "Envases // Etiquetas // Fajas",
+            cat: "Envases // Etiquetas // Fajas",
         },
     },
     {
         id: "service-7",
         title: {
-            es: "Campañas",
-            en: "Campaigns",
-            cat: "Campanyes",
+            es: "Señalética",
+            en: "Señalética",
+            cat: "Señalética",
         },
         description: {
-            es: "Piezas gráficas y adaptaciones multicanal pensadas para comunicar con impacto y claridad.",
-            en: "Graphic assets and multichannel adaptations crafted to communicate with clarity and impact.",
-            cat: "Peces gràfiques i adaptacions multicanal pensades per comunicar amb impacte i claredat.",
+            es: "Orientación y espacios de marca.",
+            en: "Orientación y espacios de marca.",
+            cat: "Orientación y espacios de marca.",
         },
     },
     {
         id: "service-8",
         title: {
-            es: "Naming y tono",
-            en: "Naming & Tone",
-            cat: "Naming i to",
+            es: "Comunicación visual",
+            en: "Comunicación visual",
+            cat: "Comunicación visual",
         },
         description: {
-            es: "Definición de nombre, voz verbal y mensajes clave alineados con la personalidad de la marca.",
-            en: "Brand naming, verbal voice, and key messaging aligned with the brand's personality.",
-            cat: "Definició de nom, veu verbal i missatges clau alineats amb la personalitat de la marca.",
+            es: "RRSS",
+            en: "RRSS",
+            cat: "RRSS",
         },
     },
 ];

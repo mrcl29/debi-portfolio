@@ -37,6 +37,14 @@ export const ui: Record<keyof typeof languages, langDict> = {
             ctaContact: 'Contactar',
             statement: 'Diseño con criterio, no con decoración.',
         },
+        contact: {
+            headline: '¿Hablamos de tu próximo proyecto?',
+            nameLabel: 'Nombre',
+            emailLabel: 'Email',
+            messageLabel: 'Cuéntame tu proyecto',
+            submitLabel: 'Enviar mensaje',
+            opensInNewWindow: 'abre en una nueva ventana',
+        },
         pages: {
             index: {
                 title: 'Inicio',
@@ -69,6 +77,14 @@ export const ui: Record<keyof typeof languages, langDict> = {
             ctaContact: 'Contact',
             statement: 'Design with purpose, not decoration.',
         },
+        contact: {
+            headline: 'Shall we talk about your next project?',
+            nameLabel: 'Name',
+            emailLabel: 'Email',
+            messageLabel: 'Tell me about your project',
+            submitLabel: 'Send message',
+            opensInNewWindow: 'opens in a new window',
+        },
         pages: {
             index: {
                 title: 'Home',
@@ -100,6 +116,14 @@ export const ui: Record<keyof typeof languages, langDict> = {
             ctaProjects: 'Veure projectes',
             ctaContact: 'Contactar',
             statement: 'Disseny amb criteri, no amb decoració.',
+        },
+        contact: {
+            headline: 'Parlem del teu pròxim projecte?',
+            nameLabel: 'Nom',
+            emailLabel: 'Email',
+            messageLabel: 'Explica\'m el teu projecte',
+            submitLabel: 'Enviar missatge',
+            opensInNewWindow: 's\'obre en una finestra nova',
         },
         pages: {
             index: {

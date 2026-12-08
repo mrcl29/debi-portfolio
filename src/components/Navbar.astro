@@ -29,7 +29,9 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
 ---
 
 <header
-    class="fixed top-0 left-0 right-0 z-50 bg-(--background)/90 backdrop-blur-md transition-colors duration-300"
+    id="site-navbar"
+    data-hidden="false"
+    class="fixed top-0 left-0 right-0 z-50 translate-y-0 bg-(--background)/90 backdrop-blur-md transition-[translate,transform,background-color] duration-300 ease-out will-change-[translate,transform] motion-reduce:transition-none data-[hidden=true]:-translate-y-full"
 >
     <nav
         aria-label="Primary"
@@ -225,6 +227,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
         navAbortController = new AbortController();
         const { signal } = navAbortController;
 
+        const siteNavbar = document.getElementById("site-navbar");
         const themeToggle = document.getElementById("theme-toggle");
         const langToggle = document.getElementById("lang-toggle");
         const langMenu = document.getElementById("lang-menu");
@@ -232,6 +235,11 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
         const mobileMenu = document.getElementById("mobile-menu");
         const mobileIconOpen = document.getElementById("mobile-icon-open");
         const mobileIconClose = document.getElementById("mobile-icon-close");
+
+        const setNavbarHidden = (hidden: boolean) => {
+            if (!siteNavbar) return;
+            siteNavbar.dataset.hidden = hidden ? "true" : "false";
+        };
 
         const syncThemeAria = () => {
             if (!themeToggle) return;
@@ -262,6 +270,49 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
         };
 
         syncThemeAria();
+        setNavbarHidden(false);
+
+        let lastScrollY = Math.max(0, window.scrollY);
+        let scrollTicking = false;
+        const HIDE_THRESHOLD = 64;
+        const SCROLL_DELTA = 8;
+
+        const updateNavbarOnScroll = () => {
+            scrollTicking = false;
+            const currentY = Math.max(0, window.scrollY);
+
+            if (mobileToggle?.getAttribute("aria-expanded") === "true") {
+                setNavbarHidden(false);
+                lastScrollY = currentY;
+                return;
+            }
+
+            if (currentY <= HIDE_THRESHOLD) {
+                setNavbarHidden(false);
+                lastScrollY = currentY;
+                return;
+            }
+
+            const delta = currentY - lastScrollY;
+            if (delta > SCROLL_DELTA) {
+                setLangMenuOpen(false);
+                setNavbarHidden(true);
+                lastScrollY = currentY;
+            } else if (delta < -SCROLL_DELTA) {
+                setNavbarHidden(false);
+                lastScrollY = currentY;
+            }
+        };
+
+        window.addEventListener(
+            "scroll",
+            () => {
+                if (scrollTicking) return;
+                scrollTicking = true;
+                window.requestAnimationFrame(updateNavbarOnScroll);
+            },
+            { passive: true, signal },
+        );
 
         themeToggle?.addEventListener(
             "click",
@@ -337,4 +388,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
     };
 
     document.addEventListener("astro:page-load", initNavbar);
+    if (document.readyState !== "loading") {
+        initNavbar();
+    }
 </script>

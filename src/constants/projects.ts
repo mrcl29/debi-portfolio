@@ -20,7 +20,7 @@ export interface ProjectItem {
 export const projects: ProjectItem[] = [
     {
         id: "project-1",
-        image: "/assets/projects/the_pyrenees_issue/the_pyrenees_issue.png",
+        image: "/assets/projects/the_pyrenees_issue/the_pyrenees_issue_2.jpg",
         imageAlt: {
             es: "The Pyrenees Issue // Dirección de Arte",
             en: "The Pyrenees Issue // Dirección de Arte",
@@ -100,7 +100,7 @@ export const projects: ProjectItem[] = [
     },
     {
         id: "project-3",
-        image: null,
+        image: "/assets/projects/cual_es_tu_huella/cual_es_tu_huella.jpg",
         imageAlt: {
             es: "Un paseo por Esment // Dirección de un Evento",
             en: "Un paseo por Esment // Dirección de un Evento",
@@ -140,7 +140,7 @@ export const projects: ProjectItem[] = [
     },
     {
         id: "project-4",
-        image: null,
+        image: "/assets/projects/art_jove/art_jove.jpg",
         imageAlt: {
             es: "Revista Umbral · imagen principal",
             en: "Revista Umbral · imagen principal",
