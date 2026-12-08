@@ -1,0 +1,43 @@
+---
+import { services, type LocaleKey } from "@/constants/services";
+import { getLandingSection, type LandingSection } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+
+interface Props {
+    lang: string;
+    section?: LandingSection;
+}
+
+const { lang, section } = Astro.props;
+const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
+const t = useTranslations(lang);
+const currentSection = section ?? getLandingSection(t, "services");
+---
+
+<section id={currentSection.id} class="w-full scroll-mt-16">
+    <header class="w-full overflow-x-clip px-[5%] pt-[5dvh] pb-[5dvh]">
+        <h2
+            class="heading-upper text-left text-(--primary) text-[clamp(3rem,11vw,197.1px)] xl:text-[80px] leading-none"
+        >
+            {currentSection.title}
+        </h2>
+    </header>
+
+    <div class="w-full px-[5%] pb-[8dvh]">
+        <ul class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-4">
+            {
+                services.map((service) => (
+                    <li class="flex flex-col justify-between items-start gap-5 min-h-20 lg:aspect-8/4 bg-transparent border border-(--primary) p-5 min-w-0">
+                        <h3 class="text-[30px] font-bold leading-[1.1] text-left text-(--primary)">
+                            {service.title[locale]}
+                        </h3>
+                        <p class="text-[12px] font-normal leading-relaxed text-left text-(--primary)">
+                            {service.description[locale]}
+                        </p>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>

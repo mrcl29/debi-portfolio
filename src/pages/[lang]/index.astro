@@ -4,6 +4,7 @@ import MainLayout from "@/layouts/MainLayout.astro";
 import LandingIntro from "@/components/LandingIntro.astro";
 import ProjectsSection from "@/components/ProjectsSection.astro";
 import ProcessSection from "@/components/ProcessSection.astro";
+import ServicesSection from "@/components/ServicesSection.astro";
 import { getLandingSections } from "@/constants/sections";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -29,6 +30,8 @@ const landingSections = getLandingSections(t);
                     <ProjectsSection lang={lang} section={section} />
                 ) : section.id === "process" ? (
                     <ProcessSection lang={lang} section={section} />
+                ) : section.id === "services" ? (
+                    <ServicesSection lang={lang} section={section} />
                 ) : (
                     <section
                         id={section.id}
