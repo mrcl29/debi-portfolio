@@ -1,0 +1,122 @@
+---
+import { Image } from "astro:assets";
+import {
+    archiveItems,
+    ARCHIVE_TAGS,
+    type LocaleKey,
+} from "@/constants/archive";
+import { getLandingSection, type LandingSection } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import {
+    getAspectRatioClass,
+    getBuildArchiveLayouts,
+} from "@/utils/archivePacker";
+
+interface Props {
+    lang: string;
+    section?: LandingSection;
+}
+
+const { lang, section } = Astro.props;
+const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
+const t = useTranslations(lang);
+const currentSection = section ?? getLandingSection(t, "archive");
+const currentYear = new Date().getFullYear();
+
+const archiveLayouts = getBuildArchiveLayouts(archiveItems, ARCHIVE_TAGS);
+const defaultLayout = archiveLayouts.all;
+const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
+---
+
+<section
+    id={currentSection.id}
+    class="w-full scroll-mt-16 overflow-x-clip bg-(--secondary) px-[5%] py-[10dvh]"
+>
+    <header class="w-full flex flex-col gap-4">
+        <div class="w-full flex justify-end">
+            <span class="text-[11px] font-semibold leading-none text-(--primary)">
+                2019 – {currentYear}
+            </span>
+        </div>
+        <h2
+            class="heading-upper text-left text-(--primary) text-[clamp(3rem,12vw,190px)] xl:text-[170px] leading-none"
+        >
+            {currentSection.title}
+        </h2>
+    </header>
+
+    <div
+        data-archive-section="filtros-tags"
+        aria-label="Filtros tags"
+        class="w-full mt-8"
+    >
+        <!-- filtros tags -->
+    </div>
+
+    <div
+        data-archive-gallery
+        data-active-layout={defaultLayout.key}
+        class="w-full mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:block lg:relative lg:[aspect-ratio:var(--archive-aspect)]"
+        style={`--archive-aspect: ${defaultLayout.aspectRatio};`}
+    >
+        {
+            defaultLayout.placements.map((placement) => {
+                const item = itemsById.get(placement.id);
+                if (!item) return null;
+
+                return (
+                    <figure
+                        data-archive-item={item.id}
+                        data-archive-tag={item.tag}
+                        class="w-full lg:absolute lg:[left:var(--item-left)] lg:[top:var(--item-top)] lg:[width:var(--item-width)]"
+                        style={`--item-left: ${placement.leftPct}%; --item-top: ${placement.topPct}%; --item-width: ${placement.widthPct}%;`}
+                    >
+                        <div
+                            class={`w-full overflow-hidden ${getAspectRatioClass(item.aspectRatio)}`}
+                        >
+                            {item.path === null ? (
+                                <div
+                                    class="w-full h-full bg-black"
+                                    role="img"
+                                    aria-label={item.alt[locale]}
+                                />
+                            ) : typeof item.path === "string" ? (
+                                <img
+                                    src={item.path}
+                                    alt={item.alt[locale]}
+                                    class="w-full h-full object-cover block"
+                                    loading="lazy"
+                                />
+                            ) : (
+                                <Image
+                                    src={item.path}
+                                    alt={item.alt[locale]}
+                                    class="w-full h-full object-cover block"
+                                />
+                            )}
+                        </div>
+                        <figcaption class="mt-2 w-full flex items-baseline justify-between gap-3 text-[11px] font-bold leading-tight text-(--primary)">
+                            <span
+                                class="text-left truncate"
+                                title={item.alt[locale]}
+                            >
+                                {item.alt[locale]}
+                            </span>
+                            <span class="text-right shrink-0 whitespace-nowrap">
+                                {item.type[locale]} {item.year}
+                            </span>
+                        </figcaption>
+                    </figure>
+                );
+            })
+        }
+    </div>
+
+    <script
+        is:inline
+        type="application/json"
+        data-archive-layouts
+        set:html={JSON.stringify(archiveLayouts)}
+    />
+</section>
