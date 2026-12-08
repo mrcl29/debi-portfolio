@@ -1,5 +1,5 @@
 ---
-import { fullName } from "@/constants/constants";
+import { fullName, shortYear } from "@/constants/constants";
 import { languages } from "@/i18n/ui";
 import {
     getLangFromUrl,
@@ -15,7 +15,6 @@ interface Props {
 const { lang } = Astro.props;
 const currentLang = (lang in languages ? lang : getLangFromUrl(Astro.url)) as Lang;
 const t = useTranslations(currentLang);
-const shortYear = String(new Date().getFullYear()).slice(-2);
 
 const navItems = [
     { id: "projects", label: t.nav.projects },

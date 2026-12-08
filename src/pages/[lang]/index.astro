@@ -1,6 +1,7 @@
 ---
 // src/pages/[lang]/index.astro
 import MainLayout from "@/layouts/MainLayout.astro";
+import LandingIntro from "@/components/LandingIntro.astro";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 
@@ -23,6 +24,7 @@ const sections = [
 ---
 
 <MainLayout title={t.pages.index.title} lang={lang}>
+    <LandingIntro lang={lang} />
     {
         sections.map((section) => (
             <section

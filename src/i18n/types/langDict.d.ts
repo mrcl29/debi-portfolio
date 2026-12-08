@@ -12,6 +12,15 @@ export interface NavContent {
   closeMenu: string;
 }
 
+export interface IntroSectionContent {
+  roleTitle: string;
+  tags: [string, string, string, string];
+  description: string;
+  ctaProjects: string;
+  ctaContact: string;
+  statement: string;
+}
+
 export interface PageContent {
   title: string;
 }
@@ -25,5 +34,6 @@ export default interface LangDict {
     phrases: [string, string];
   };
   nav: NavContent;
+  landingIntro: IntroSectionContent;
   pages: PageMap;
 }
