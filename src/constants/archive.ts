@@ -7,14 +7,55 @@ export type LocalizedText = Record<LocaleKey, string>;
 export const ARCHIVE_ASPECT_RATIOS = ["3:2", "4:5", "1:1", "16:9"] as const;
 export type ArchiveAspectRatio = (typeof ARCHIVE_ASPECT_RATIOS)[number];
 
-export const ARCHIVE_TAGS = [
-    "branding",
-    "editorial",
-    "packaging",
-    "digital",
-    "art-direction",
-] as const;
-export type ArchiveTag = (typeof ARCHIVE_TAGS)[number];
+export type ArchiveTag = string;
+
+export const ARCHIVE_TAG_LABELS: Record<string, LocalizedText> = {
+    all: {
+        es: "Todos",
+        en: "All",
+        cat: "Tots",
+    },
+    branding: {
+        es: "Branding",
+        en: "Branding",
+        cat: "Branding",
+    },
+    editorial: {
+        es: "Editorial",
+        en: "Editorial",
+        cat: "Editorial",
+    },
+    packaging: {
+        es: "Packaging",
+        en: "Packaging",
+        cat: "Packaging",
+    },
+    señaletica: {
+        es: "Señalética",
+        en: "Signage",
+        cat: "Senyalètica",
+    },
+    campañas: {
+        es: "Campañas",
+        en: "Campaigns",
+        cat: "Campanyes",
+    },
+    otros: {
+        es: "Otros",
+        en: "Other",
+        cat: "Altres",
+    },
+};
+
+export function getArchiveTagLabel(tag: string, locale: LocaleKey): string {
+    const mapped = ARCHIVE_TAG_LABELS[tag]?.[locale];
+    if (mapped) return mapped;
+
+    return tag
+        .trim()
+        .replace(/-/g, " ")
+        .replace(/^\w/, (char) => char.toUpperCase());
+}
 
 export interface ArchiveItem {
     id: string;

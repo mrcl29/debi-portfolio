@@ -1,5 +1,4 @@
 import {
-    ARCHIVE_TAGS,
     type ArchiveAspectRatio,
     type ArchiveItem,
     type ArchiveTag,
@@ -56,6 +55,23 @@ export interface ArchivePackedLayout {
 }
 
 export type ArchiveLayoutsMap = Record<ArchiveLayoutKey, ArchivePackedLayout>;
+
+export interface ArchiveTagSummary {
+    key: ArchiveLayoutKey;
+    count: number;
+}
+
+export interface ArchiveAnalysis {
+    totalCount: number;
+    tags: ArchiveTag[];
+    countsByTag: Record<ArchiveTag, number>;
+    filters: ArchiveTagSummary[];
+}
+
+export interface ArchiveBuildBundle {
+    analysis: ArchiveAnalysis;
+    layouts: ArchiveLayoutsMap;
+}
 
 export interface ArchivePackOptions {
     canvasWidth?: number;
@@ -353,11 +369,42 @@ export function packArchiveItems(
     return candidates[chosenIndex];
 }
 
+export function analyzeArchiveItems(
+    items: readonly ArchiveItem[],
+): ArchiveAnalysis {
+    const tags: ArchiveTag[] = [];
+    const countsByTag: Record<ArchiveTag, number> = {};
+
+    for (const item of items) {
+        if (!(item.tag in countsByTag)) {
+            tags.push(item.tag);
+            countsByTag[item.tag] = 0;
+        }
+        countsByTag[item.tag] += 1;
+    }
+
+    const filters: ArchiveTagSummary[] = [
+        { key: ARCHIVE_LAYOUT_ALL_KEY, count: items.length },
+        ...tags.map((tag) => ({
+            key: tag,
+            count: countsByTag[tag],
+        })),
+    ];
+
+    return {
+        totalCount: items.length,
+        tags,
+        countsByTag,
+        filters,
+    };
+}
+
 export function buildArchiveLayouts(
     items: readonly ArchiveItem[],
-    tags: readonly ArchiveTag[] = ARCHIVE_TAGS,
+    tags?: readonly ArchiveTag[],
     options: ArchivePackOptions = {},
 ): ArchiveLayoutsMap {
+    const resolvedTags = tags ?? analyzeArchiveItems(items).tags;
     const baseSeed = options.seed ?? Math.floor(Math.random() * 0xffffffff);
     const layouts = {
         [ARCHIVE_LAYOUT_ALL_KEY]: packArchiveItems(items, ARCHIVE_LAYOUT_ALL_KEY, {
@@ -366,7 +413,7 @@ export function buildArchiveLayouts(
         }),
     } as ArchiveLayoutsMap;
 
-    tags.forEach((tag, index) => {
+    resolvedTags.forEach((tag, index) => {
         const tagItems = items.filter((item) => item.tag === tag);
         const tagSeed = (baseSeed + Math.imul(index + 1, 0x9e3779b1)) >>> 0;
         layouts[tag] = packArchiveItems(tagItems, tag, {
@@ -378,22 +425,36 @@ export function buildArchiveLayouts(
     return layouts;
 }
 
+export function buildArchiveBundle(
+    items: readonly ArchiveItem[],
+    options: ArchivePackOptions = {},
+): ArchiveBuildBundle {
+    const analysis = analyzeArchiveItems(items);
+    const layouts = buildArchiveLayouts(items, analysis.tags, options);
+    return { analysis, layouts };
+}
+
 let cachedItemsRef: readonly ArchiveItem[] | null = null;
-let cachedLayouts: ArchiveLayoutsMap | null = null;
+let cachedBundle: ArchiveBuildBundle | null = null;
 
 /**
- * Generates and memoizes per-build layouts across locales so /es/, /en/, and /cat/
- * share one consistent randomized distribution per build run.
+ * Generates and memoizes per-build tag analysis and layouts across locales
+ * so /es/, /en/, and /cat/ share one consistent randomized distribution per build run.
  */
-export function getBuildArchiveLayouts(
+export function getBuildArchiveBundle(
     items: readonly ArchiveItem[],
-    tags: readonly ArchiveTag[] = ARCHIVE_TAGS,
-): ArchiveLayoutsMap {
-    if (cachedItemsRef === items && cachedLayouts !== null) {
-        return cachedLayouts;
+): ArchiveBuildBundle {
+    if (cachedItemsRef === items && cachedBundle !== null) {
+        return cachedBundle;
     }
 
     cachedItemsRef = items;
-    cachedLayouts = buildArchiveLayouts(items, tags);
-    return cachedLayouts;
+    cachedBundle = buildArchiveBundle(items);
+    return cachedBundle;
+}
+
+export function getBuildArchiveLayouts(
+    items: readonly ArchiveItem[],
+): ArchiveLayoutsMap {
+    return getBuildArchiveBundle(items).layouts;
 }

@@ -2,15 +2,16 @@
 import { Image } from "astro:assets";
 import {
     archiveItems,
-    ARCHIVE_TAGS,
+    getArchiveTagLabel,
     type LocaleKey,
 } from "@/constants/archive";
 import { getLandingSection, type LandingSection } from "@/constants/sections";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 import {
+    ARCHIVE_LAYOUT_ALL_KEY,
     getAspectRatioClass,
-    getBuildArchiveLayouts,
+    getBuildArchiveBundle,
 } from "@/utils/archivePacker";
 
 interface Props {
@@ -24,13 +25,15 @@ const t = useTranslations(lang);
 const currentSection = section ?? getLandingSection(t, "archive");
 const currentYear = new Date().getFullYear();
 
-const archiveLayouts = getBuildArchiveLayouts(archiveItems, ARCHIVE_TAGS);
-const defaultLayout = archiveLayouts.all;
+const { analysis, layouts: archiveLayouts } =
+    getBuildArchiveBundle(archiveItems);
+const defaultLayout = archiveLayouts[ARCHIVE_LAYOUT_ALL_KEY];
 const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
 ---
 
 <section
     id={currentSection.id}
+    data-archive-root
     class="w-full scroll-mt-16 overflow-x-clip bg-(--secondary) px-[5%] py-[10dvh]"
 >
     <header class="w-full flex flex-col gap-4">
@@ -49,9 +52,25 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
     <div
         data-archive-section="filtros-tags"
         aria-label="Filtros tags"
-        class="w-full mt-8"
+        class="w-full mt-8 flex flex-wrap items-center justify-start gap-x-6 gap-y-2"
     >
-        <!-- filtros tags -->
+        {
+            analysis.filters.map((filter) => {
+                const isSelected = filter.key === ARCHIVE_LAYOUT_ALL_KEY;
+
+                return (
+                    <button
+                        type="button"
+                        data-archive-filter={filter.key}
+                        data-active={isSelected ? "true" : "false"}
+                        aria-pressed={isSelected ? "true" : "false"}
+                        class="cursor-pointer bg-transparent border-0 p-0 text-[11px] font-bold leading-none text-(--primary) underline-offset-4 hover:underline data-[active=true]:underline"
+                    >
+                        {getArchiveTagLabel(filter.key, locale)} ({filter.count})
+                    </button>
+                );
+            })
+        }
     </div>
 
     <div
@@ -69,7 +88,7 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                     <figure
                         data-archive-item={item.id}
                         data-archive-tag={item.tag}
-                        class="w-full lg:absolute lg:[left:var(--item-left)] lg:[top:var(--item-top)] lg:[width:var(--item-width)]"
+                        class="w-full lg:absolute lg:[left:var(--item-left)] lg:[top:var(--item-top)] lg:[width:var(--item-width)] lg:transition-[left,top,width] lg:duration-300 lg:ease-out motion-reduce:transition-none"
                         style={`--item-left: ${placement.leftPct}%; --item-top: ${placement.topPct}%; --item-width: ${placement.widthPct}%;`}
                     >
                         <div
@@ -120,3 +139,101 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
         set:html={JSON.stringify(archiveLayouts)}
     />
 </section>
+
+<script>
+    import type {
+        ArchiveLayoutsMap,
+        PackedPlacement,
+    } from "@/utils/archivePacker";
+
+    document
+        .querySelectorAll<HTMLElement>("[data-archive-root]")
+        .forEach((section) => {
+            const layoutsScript = section.querySelector<HTMLScriptElement>(
+                "script[data-archive-layouts]",
+            );
+            const gallery = section.querySelector<HTMLElement>(
+                "[data-archive-gallery]",
+            );
+            if (!layoutsScript?.textContent || !gallery) return;
+
+            const layouts = JSON.parse(
+                layoutsScript.textContent,
+            ) as ArchiveLayoutsMap;
+            const filterButtons = Array.from(
+                section.querySelectorAll<HTMLButtonElement>(
+                    "[data-archive-filter]",
+                ),
+            );
+            const figures = Array.from(
+                gallery.querySelectorAll<HTMLElement>("[data-archive-item]"),
+            );
+
+            const applyLayout = (filterKey: string) => {
+                const layout = layouts[filterKey];
+                if (!layout) return;
+
+                filterButtons.forEach((button) => {
+                    const isActive = button.dataset.archiveFilter === filterKey;
+                    button.dataset.active = isActive ? "true" : "false";
+                    button.setAttribute(
+                        "aria-pressed",
+                        isActive ? "true" : "false",
+                    );
+                });
+
+                gallery.dataset.activeLayout = layout.key;
+                gallery.style.setProperty(
+                    "--archive-aspect",
+                    String(layout.aspectRatio),
+                );
+
+                const placementById = new Map<
+                    string,
+                    { placement: PackedPlacement; index: number }
+                >(
+                    layout.placements.map((placement, index) => [
+                        placement.id,
+                        { placement, index },
+                    ]),
+                );
+
+                figures.forEach((figure) => {
+                    const itemId = figure.dataset.archiveItem;
+                    const entry = itemId
+                        ? placementById.get(itemId)
+                        : undefined;
+
+                    if (!entry) {
+                        figure.hidden = true;
+                        figure.classList.add("hidden");
+                        return;
+                    }
+
+                    const { placement, index } = entry;
+                    figure.hidden = false;
+                    figure.classList.remove("hidden");
+                    figure.style.setProperty(
+                        "--item-left",
+                        `${placement.leftPct}%`,
+                    );
+                    figure.style.setProperty(
+                        "--item-top",
+                        `${placement.topPct}%`,
+                    );
+                    figure.style.setProperty(
+                        "--item-width",
+                        `${placement.widthPct}%`,
+                    );
+                    figure.style.order = String(index);
+                });
+            };
+
+            filterButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    const key = button.dataset.archiveFilter;
+                    if (key) applyLayout(key);
+                });
+            });
+        });
+</script>
