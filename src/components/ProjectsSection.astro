@@ -1,6 +1,11 @@
 ---
 import { Image } from "astro:assets";
-import { projects, type LocaleKey } from "@/constants/projects";
+import {
+    projects,
+    type LocaleKey,
+    type ProjectAspectRatio,
+    type ProjectGalleryImage,
+} from "@/constants/projects";
 import { getLandingSection, type LandingSection } from "@/constants/sections";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -14,6 +19,22 @@ const { lang, section } = Astro.props;
 const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
 const t = useTranslations(lang);
 const currentSection = section ?? getLandingSection(t, "projects");
+
+const MIN_SLIDES_PER_TRACK = 4;
+
+const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
+    switch (ratio) {
+        case "4:5":
+            return "aspect-4/5";
+        case "1:1":
+            return "aspect-square";
+        case "16:9":
+            return "aspect-video";
+        case "3:2":
+        default:
+            return "aspect-3/2";
+    }
+};
 ---
 
 <section id={currentSection.id} class="w-full scroll-mt-16">
@@ -26,35 +47,107 @@ const currentSection = section ?? getLandingSection(t, "projects");
     {projects.map((project, index) => {
         const projectNumber = index + 1;
         const isEven = projectNumber % 2 === 0;
+        const detailsId = `project-details-${project.id}`;
+
+        const coverSlide: ProjectGalleryImage = {
+            id: `${project.id}-cover`,
+            src: project.image,
+            alt: project.imageAlt,
+            aspectRatio: "3:2",
+        };
+        const baseSlides: ProjectGalleryImage[] = [coverSlide, ...project.gallery];
+        const repeatCount =
+            baseSlides.length > 0
+                ? Math.max(1, Math.ceil(MIN_SLIDES_PER_TRACK / baseSlides.length))
+                : 0;
+        const trackSlides = Array.from(
+            { length: repeatCount },
+            () => baseSlides,
+        ).flat();
+        const marqueeDurationSeconds = Math.max(18, trackSlides.length * 6);
 
         return (
-            <article class="w-full lg:min-h-[calc(100dvh-4rem)] px-[5%] py-[3dvh] flex items-center">
+            <article
+                data-project-card
+                data-project-even={isEven ? "true" : "false"}
+                class="w-full lg:min-h-[calc(100dvh-4rem)] px-[5%] py-[3dvh] flex flex-col justify-center overflow-x-clip"
+            >
                 <div
-                    class={`w-full flex flex-col gap-6 lg:gap-[3%] lg:items-end ${
+                    data-project-hero
+                    class={`relative w-full flex flex-col gap-6 lg:gap-[3%] lg:items-end ${
                         isEven ? "lg:flex-row-reverse" : "lg:flex-row"
                     }`}
                 >
-                    <figure class="relative w-full lg:w-[min(70%,calc((85dvh-4rem)*3/2))] aspect-3/2 shrink-0 overflow-hidden bg-black">
-                        {typeof project.image === "string" ? (
-                            <img
-                                src={project.image}
-                                alt={project.imageAlt[locale]}
-                                loading="lazy"
-                                decoding="async"
-                                class="h-full w-full object-cover"
-                            />
-                        ) : project.image ? (
-                            <Image
-                                src={project.image}
-                                alt={project.imageAlt[locale]}
-                                class="h-full w-full object-cover"
-                            />
-                        ) : null}
+                    <figure
+                        data-project-media
+                        class="relative w-full lg:w-[min(70%,calc((85dvh-4rem)*3/2))] aspect-3/2 shrink-0 overflow-hidden bg-black"
+                    >
+                        <div
+                            data-project-track
+                            data-marquee-duration={marqueeDurationSeconds}
+                            class="flex w-max h-full will-change-transform"
+                        >
+                            {[0, 1].map((groupIndex) => (
+                                <div
+                                    class="flex h-full shrink-0 gap-6 pr-6"
+                                    aria-hidden={groupIndex === 1 ? "true" : undefined}
+                                >
+                                    {trackSlides.map((slide, slideIndex) => (
+                                        <div
+                                            data-project-extra-slide={
+                                                groupIndex === 0 && slideIndex > 0
+                                                    ? "true"
+                                                    : undefined
+                                            }
+                                            aria-hidden={
+                                                groupIndex === 0 && slideIndex > 0
+                                                    ? "true"
+                                                    : undefined
+                                            }
+                                            class={`h-full shrink-0 overflow-hidden ${getSlideAspectClass(slide.aspectRatio)} ${
+                                                slide.src
+                                                    ? "bg-black"
+                                                    : "bg-neutral-900 dark:bg-neutral-800 border border-white/15 flex items-end p-4"
+                                            }`}
+                                        >
+                                            {typeof slide.src === "string" ? (
+                                                <img
+                                                    src={slide.src}
+                                                    alt={
+                                                        groupIndex === 0
+                                                            ? slide.alt[locale]
+                                                            : ""
+                                                    }
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="h-full w-full object-cover block"
+                                                />
+                                            ) : slide.src ? (
+                                                <Image
+                                                    src={slide.src}
+                                                    alt={
+                                                        groupIndex === 0
+                                                            ? slide.alt[locale]
+                                                            : ""
+                                                    }
+                                                    class="h-full w-full object-cover block"
+                                                />
+                                            ) : (
+                                                <span class="text-[11px] font-bold text-white/75">
+                                                    {slide.alt[locale]}
+                                                </span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
 
                         <figcaption
+                            data-project-caption
                             class={`absolute bottom-4 z-10 max-w-[85%] text-[11px] font-bold ${
                                 isEven
-                                    ? "left-4 text-left text-white" //"left-4 lg:left-auto lg:right-4 lg:text-right"
+                                    ? "left-4 text-left text-white"
                                     : "text-white left-4 text-left"
                             }`}
                         >
@@ -63,7 +156,8 @@ const currentSection = section ?? getLandingSection(t, "projects");
                     </figure>
 
                     <div
-                        class={`flex-1 min-w-0 flex flex-col gap-3 ${
+                        data-project-text
+                        class={`flex-1 min-w-0 flex flex-col gap-3 will-change-[transform,opacity] ${
                             isEven
                                 ? "text-left items-start lg:text-right lg:items-end"
                                 : "text-left items-start"
@@ -81,15 +175,591 @@ const currentSection = section ?? getLandingSection(t, "projects");
                         <p class="text-[15.1px] font-normal leading-relaxed text-(--primary)">
                             {project.description[locale]}
                         </p>
-                        <a
-                            href={project.href}
-                            class="mt-1 inline-block text-[10.8px] font-bold text-(--primary) underline decoration-black dark:decoration-white underline-offset-4 transition-colors hover:text-secondary hover:decoration-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                        <button
+                            type="button"
+                            data-project-open
+                            aria-expanded="false"
+                            aria-controls={detailsId}
+                            class="mt-1 inline-block cursor-pointer bg-transparent border-0 p-0 text-[10.8px] font-bold text-(--primary) underline decoration-black dark:decoration-white underline-offset-4 transition-colors hover:text-secondary hover:decoration-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                         >
                             {project.linkLabel[locale]}
-                        </a>
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    id={detailsId}
+                    data-project-details
+                    tabindex="-1"
+                    hidden
+                    class="w-full overflow-hidden outline-none"
+                >
+                    <div
+                        data-project-details-inner
+                        class="pt-10 pb-4 flex flex-col gap-10 will-change-transform"
+                    >
+                        <div class="flex flex-col gap-3 max-w-4xl">
+                            <p class="text-[10.8px] font-bold leading-snug text-(--primary)">
+                                {project.overline[locale]}
+                            </p>
+                            <h3 class="text-[26px] md:text-[33.1px] font-bold leading-[1.1] text-(--primary)">
+                                {project.title[locale]}
+                            </h3>
+                            <p class="text-[15.1px] font-normal leading-snug text-(--primary)">
+                                {project.subtitle[locale]}
+                            </p>
+                            <p class="text-[15.1px] font-normal leading-relaxed text-(--primary)">
+                                {project.details.summary[locale]}
+                            </p>
+                        </div>
+
+                        <dl class="grid grid-cols-2 md:grid-cols-4 gap-6 border-y border-(--primary)/20 py-6">
+                            {project.details.meta.map((item) => (
+                                <div class="flex flex-col gap-1.5">
+                                    <dt class="text-[10.8px] font-bold text-(--primary)/70">
+                                        {item.label[locale]}
+                                    </dt>
+                                    <dd class="text-[14px] font-medium leading-snug text-(--primary)">
+                                        {item.value[locale]}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                            {project.details.blocks.map((block) => (
+                                <div class="flex flex-col gap-2.5">
+                                    <h4 class="text-[13px] font-bold text-(--primary)">
+                                        {block.heading[locale]}
+                                    </h4>
+                                    <p class="text-[15.1px] font-normal leading-relaxed text-(--primary)">
+                                        {block.body[locale]}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div class="pt-2 flex justify-start">
+                            <button
+                                type="button"
+                                data-project-close
+                                class="inline-block cursor-pointer bg-transparent border-0 p-0 text-[10.8px] font-bold text-(--primary) underline decoration-black dark:decoration-white underline-offset-4 transition-colors hover:text-secondary hover:decoration-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                            >
+                                {project.closeLabel[locale]}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </article>
         );
     })}
 </section>
+
+<script>
+    import gsap from "gsap";
+
+    type CardState = "collapsed" | "opening" | "expanded" | "closing";
+
+    let projectsAbortController: AbortController | null = null;
+
+    const getCollapsedMediaSize = (heroWidth: number) => {
+        const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+        const rootFontSize =
+            parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+
+        const width = isDesktop
+            ? Math.max(
+                  0,
+                  Math.min(
+                      heroWidth * 0.7,
+                      (window.innerHeight * 0.85 - rootFontSize * 4) * 1.5,
+                  ),
+              )
+            : heroWidth;
+
+        return {
+            width,
+            height: (width * 2) / 3,
+            isDesktop,
+        };
+    };
+
+    const initProjects = () => {
+        projectsAbortController?.abort();
+        projectsAbortController = new AbortController();
+        const { signal } = projectsAbortController;
+
+        const expandedCards = new Set<() => void>();
+        let resizeRafId: number | null = null;
+
+        document
+            .querySelectorAll<HTMLElement>("[data-project-card]")
+            .forEach((article) => {
+                const hero = article.querySelector<HTMLElement>("[data-project-hero]");
+                const media = article.querySelector<HTMLElement>("[data-project-media]");
+                const track = article.querySelector<HTMLElement>("[data-project-track]");
+                const caption = article.querySelector<HTMLElement>("[data-project-caption]");
+                const textBox = article.querySelector<HTMLElement>("[data-project-text]");
+                const openBtn = article.querySelector<HTMLButtonElement>("[data-project-open]");
+                const details = article.querySelector<HTMLElement>("[data-project-details]");
+                const detailsInner = article.querySelector<HTMLElement>(
+                    "[data-project-details-inner]",
+                );
+                const closeBtn = article.querySelector<HTMLButtonElement>("[data-project-close]");
+
+                if (
+                    !hero ||
+                    !media ||
+                    !track ||
+                    !caption ||
+                    !textBox ||
+                    !openBtn ||
+                    !details ||
+                    !detailsInner ||
+                    !closeBtn
+                ) {
+                    return;
+                }
+
+                const extraSlides = Array.from(
+                    track.querySelectorAll<HTMLElement>("[data-project-extra-slide]"),
+                );
+                const isEven = article.dataset.projectEven === "true";
+                const marqueeDuration =
+                    Number(track.dataset.marqueeDuration) || 24;
+
+                let state: CardState = "collapsed";
+                let activeTl: gsap.core.Timeline | null = null;
+                let marqueeTween: gsap.core.Tween | null = null;
+                let marqueeRamp: gsap.core.Tween | null = null;
+
+                const syncExpandedMediaHeight = () => {
+                    if (state !== "expanded") return;
+                    const { height } = getCollapsedMediaSize(hero.clientWidth);
+                    media.style.height = `${height}px`;
+                };
+
+                signal.addEventListener("abort", () => {
+                    activeTl?.kill();
+                    marqueeRamp?.kill();
+                    marqueeTween?.kill();
+                    expandedCards.delete(syncExpandedMediaHeight);
+                });
+
+                const openProject = () => {
+                    if (state !== "collapsed") return;
+
+                    const prefersReducedMotion = window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                    ).matches;
+                    const { isDesktop } = getCollapsedMediaSize(hero.clientWidth);
+
+                    const heroRect = hero.getBoundingClientRect();
+                    const mediaRect = media.getBoundingClientRect();
+                    const textRect = textBox.getBoundingClientRect();
+
+                    state = "opening";
+                    openBtn.setAttribute("aria-expanded", "true");
+                    extraSlides.forEach((slide) => {
+                        slide.setAttribute("aria-hidden", "false");
+                    });
+
+                    const slideX = isEven ? -110 : 110;
+
+                    if (prefersReducedMotion) {
+                        textBox.hidden = true;
+                        caption.hidden = true;
+                        media.style.aspectRatio = "auto";
+                        media.style.width = "100%";
+                        media.style.height = `${mediaRect.height}px`;
+                        media.classList.add("overflow-x-auto");
+                        details.hidden = false;
+                        state = "expanded";
+                        expandedCards.add(syncExpandedMediaHeight);
+                        details.focus({ preventScroll: true });
+                        return;
+                    }
+
+                    media.style.aspectRatio = "auto";
+                    media.style.width = `${mediaRect.width}px`;
+                    media.style.height = `${mediaRect.height}px`;
+
+                    if (isDesktop) {
+                        hero.style.minHeight = `${heroRect.height}px`;
+                        textBox.style.position = "absolute";
+                        textBox.style.top = `${textRect.top - heroRect.top}px`;
+                        textBox.style.left = `${textRect.left - heroRect.left}px`;
+                        textBox.style.width = `${textRect.width}px`;
+                        textBox.style.pointerEvents = "none";
+                    } else {
+                        textBox.style.height = `${textRect.height}px`;
+                        textBox.style.overflow = "hidden";
+                        textBox.style.pointerEvents = "none";
+                    }
+
+                    details.hidden = false;
+                    const targetDetailsHeight = detailsInner.offsetHeight;
+                    gsap.set(details, { height: 0, autoAlpha: 0 });
+                    gsap.set(detailsInner, { y: -28 });
+
+                    activeTl = gsap.timeline({
+                        onComplete: () => {
+                            activeTl = null;
+                            media.style.width = "100%";
+                            details.style.height = "auto";
+                            hero.style.minHeight = "";
+                            state = "expanded";
+                            expandedCards.add(syncExpandedMediaHeight);
+                            details.focus({ preventScroll: true });
+                        },
+                    });
+
+                    activeTl.to(
+                        textBox,
+                        {
+                            x: slideX,
+                            autoAlpha: 0,
+                            duration: 0.55,
+                            ease: "power3.in",
+                        },
+                        0,
+                    );
+
+                    if (!isDesktop) {
+                        activeTl.to(
+                            textBox,
+                            {
+                                height: 0,
+                                duration: 0.5,
+                                ease: "power3.inOut",
+                            },
+                            0.08,
+                        );
+                        activeTl.to(
+                            hero,
+                            {
+                                rowGap: 0,
+                                duration: 0.5,
+                                ease: "power3.inOut",
+                            },
+                            0.08,
+                        );
+                    }
+
+                    activeTl.to(
+                        caption,
+                        {
+                            autoAlpha: 0,
+                            duration: 0.35,
+                            ease: "power2.out",
+                        },
+                        0.05,
+                    );
+
+                    if (isDesktop) {
+                        activeTl.to(
+                            media,
+                            {
+                                width: heroRect.width,
+                                duration: 0.78,
+                                ease: "power3.inOut",
+                            },
+                            0.12,
+                        );
+                        activeTl.to(
+                            hero,
+                            {
+                                minHeight: mediaRect.height,
+                                duration: 0.78,
+                                ease: "power3.inOut",
+                            },
+                            0.12,
+                        );
+                    }
+
+                    activeTl.to(
+                        details,
+                        {
+                            height: targetDetailsHeight,
+                            autoAlpha: 1,
+                            duration: 0.78,
+                            ease: "power3.inOut",
+                        },
+                        0.36,
+                    );
+                    activeTl.to(
+                        detailsInner,
+                        {
+                            y: 0,
+                            duration: 0.72,
+                            ease: "power3.out",
+                        },
+                        0.36,
+                    );
+
+                    activeTl.call(
+                        () => {
+                            marqueeTween = gsap.to(track, {
+                                xPercent: -50,
+                                duration: marqueeDuration,
+                                ease: "none",
+                                repeat: -1,
+                            });
+                            marqueeRamp = gsap.fromTo(
+                                marqueeTween,
+                                { timeScale: 0 },
+                                {
+                                    timeScale: 1,
+                                    duration: 0.65,
+                                    ease: "power2.out",
+                                },
+                            );
+                        },
+                        undefined,
+                        0.6,
+                    );
+                };
+
+                const closeProject = () => {
+                    if (state !== "expanded") return;
+
+                    state = "closing";
+                    expandedCards.delete(syncExpandedMediaHeight);
+
+                    const prefersReducedMotion = window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                    ).matches;
+
+                    if (article.getBoundingClientRect().top < 0) {
+                        article.scrollIntoView({
+                            behavior: prefersReducedMotion ? "auto" : "smooth",
+                            block: "start",
+                        });
+                    }
+
+                    marqueeRamp?.kill();
+                    marqueeRamp = null;
+                    const currentXPercent =
+                        Number(gsap.getProperty(track, "xPercent")) || 0;
+                    marqueeTween?.kill();
+                    marqueeTween = null;
+
+                    const slideX = isEven ? -110 : 110;
+
+                    if (prefersReducedMotion) {
+                        media.classList.remove("overflow-x-auto");
+                        textBox.hidden = false;
+                        caption.hidden = false;
+                        details.hidden = true;
+                        gsap.set(
+                            [hero, media, textBox, caption, details, detailsInner],
+                            { clearProps: "all" },
+                        );
+                        gsap.set(track, { xPercent: 0 });
+                        openBtn.setAttribute("aria-expanded", "false");
+                        extraSlides.forEach((slide) => {
+                            slide.setAttribute("aria-hidden", "true");
+                        });
+                        state = "collapsed";
+                        openBtn.focus({ preventScroll: true });
+                        return;
+                    }
+
+                    const heroWidth = hero.clientWidth;
+                    const detailsHeight = details.getBoundingClientRect().height;
+                    const currentMediaRect = media.getBoundingClientRect();
+                    const target = getCollapsedMediaSize(heroWidth);
+
+                    details.style.height = `${detailsHeight}px`;
+                    media.style.width = `${currentMediaRect.width}px`;
+                    media.style.height = `${currentMediaRect.height}px`;
+
+                    const settleTarget =
+                        Math.abs(currentXPercent) <= 25 ? 0 : -50;
+                    const settleDuration = Math.max(
+                        0.3,
+                        Math.min(
+                            0.6,
+                            (Math.abs(settleTarget - currentXPercent) / 25) *
+                                0.55,
+                        ),
+                    );
+
+                    let targetTextHeight = 0;
+
+                    if (target.isDesktop) {
+                        const gapPx = heroWidth * 0.03;
+                        const textWidth = Math.max(
+                            0,
+                            heroWidth - target.width - gapPx,
+                        );
+                        textBox.style.height = "";
+                        textBox.style.overflow = "";
+                        textBox.style.position = "absolute";
+                        textBox.style.bottom = "0px";
+                        textBox.style.top = "auto";
+                        textBox.style.width = `${textWidth}px`;
+                        if (isEven) {
+                            textBox.style.left = "0px";
+                            textBox.style.right = "auto";
+                        } else {
+                            textBox.style.right = "0px";
+                            textBox.style.left = "auto";
+                        }
+                        gsap.set(textBox, { x: slideX, autoAlpha: 0 });
+                    } else {
+                        textBox.style.position = "";
+                        textBox.style.top = "";
+                        textBox.style.left = "";
+                        textBox.style.right = "";
+                        textBox.style.bottom = "";
+                        textBox.style.width = "";
+                        textBox.style.height = "auto";
+                        targetTextHeight = textBox.offsetHeight;
+                        textBox.style.height = "0px";
+                        textBox.style.overflow = "hidden";
+                        gsap.set(textBox, { x: slideX, autoAlpha: 0 });
+                    }
+
+                    activeTl = gsap.timeline({
+                        onComplete: () => {
+                            activeTl = null;
+                            details.hidden = true;
+                            gsap.set(
+                                [
+                                    hero,
+                                    media,
+                                    textBox,
+                                    caption,
+                                    details,
+                                    detailsInner,
+                                ],
+                                { clearProps: "all" },
+                            );
+                            gsap.set(track, { xPercent: 0 });
+                            openBtn.setAttribute("aria-expanded", "false");
+                            extraSlides.forEach((slide) => {
+                                slide.setAttribute("aria-hidden", "true");
+                            });
+                            state = "collapsed";
+                            openBtn.focus({ preventScroll: true });
+                        },
+                    });
+
+                    activeTl.to(
+                        details,
+                        {
+                            height: 0,
+                            autoAlpha: 0,
+                            duration: 0.65,
+                            ease: "power3.inOut",
+                        },
+                        0,
+                    );
+                    activeTl.to(
+                        detailsInner,
+                        {
+                            y: -28,
+                            duration: 0.55,
+                            ease: "power2.in",
+                        },
+                        0,
+                    );
+                    activeTl.to(
+                        track,
+                        {
+                            xPercent: settleTarget,
+                            duration: settleDuration,
+                            ease: "power2.inOut",
+                            onComplete: () => {
+                                gsap.set(track, { xPercent: 0 });
+                            },
+                        },
+                        0,
+                    );
+
+                    if (target.isDesktop) {
+                        activeTl.to(
+                            media,
+                            {
+                                width: target.width,
+                                height: target.height,
+                                duration: 0.72,
+                                ease: "power3.inOut",
+                            },
+                            0.24,
+                        );
+                    }
+
+                    activeTl.to(
+                        textBox,
+                        {
+                            x: 0,
+                            autoAlpha: 1,
+                            duration: 0.55,
+                            ease: "power3.out",
+                        },
+                        0.46,
+                    );
+
+                    if (!target.isDesktop) {
+                        activeTl.to(
+                            textBox,
+                            {
+                                height: targetTextHeight,
+                                duration: 0.5,
+                                ease: "power3.inOut",
+                            },
+                            0.46,
+                        );
+                        activeTl.to(
+                            hero,
+                            {
+                                rowGap: 24,
+                                duration: 0.5,
+                                ease: "power3.inOut",
+                            },
+                            0.46,
+                        );
+                    }
+
+                    activeTl.to(
+                        caption,
+                        {
+                            autoAlpha: 1,
+                            duration: 0.35,
+                            ease: "power2.out",
+                        },
+                        0.62,
+                    );
+                };
+
+                openBtn.addEventListener("click", openProject, { signal });
+                closeBtn.addEventListener("click", closeProject, { signal });
+            });
+
+        window.addEventListener(
+            "resize",
+            () => {
+                if (resizeRafId !== null) return;
+                resizeRafId = window.requestAnimationFrame(() => {
+                    resizeRafId = null;
+                    expandedCards.forEach((sync) => sync());
+                });
+            },
+            { signal },
+        );
+
+        signal.addEventListener("abort", () => {
+            if (resizeRafId !== null) {
+                window.cancelAnimationFrame(resizeRafId);
+                resizeRafId = null;
+            }
+        });
+    };
+
+    document.addEventListener("astro:page-load", initProjects);
+    if (document.readyState !== "loading") {
+        initProjects();
+    }
+</script>
