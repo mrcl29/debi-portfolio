@@ -25,6 +25,13 @@ export interface ContactSectionContent {
   emailLabel: string;
   messageLabel: string;
   submitLabel: string;
+  sendingLabel: string;
+  subjectPrefix: string;
+  validationRequired: string;
+  validationEmail: string;
+  successMessage: string;
+  errorMessage: string;
+  notConfiguredError: string;
   opensInNewWindow: string;
 }
 

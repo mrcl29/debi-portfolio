@@ -5,7 +5,7 @@ export const LANDING_SECTION_IDS = [
     "process",
     "services",
     "archive",
-    "about",
+    // "about",
     "contact",
 ] as const;
 

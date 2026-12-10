@@ -231,4 +231,58 @@ export const archiveItems: ArchiveItem[] = [
         aspectRatio: "16:9",
         baseWidth: 550,
     },
+    {
+        id: "archive-10",
+        path: "/assets/archive/2.jpg",
+        tag: "editorial",
+        alt: {
+            es: "Dirección de Arte",
+            en: "Dirección de Arte",
+            cat: "Dirección de Arte",
+        },
+        type: {
+            es: "Presa de Escales",
+            en: "Presa de Escales",
+            cat: "Presa de Escales",
+        },
+        year: "",
+        aspectRatio: "4:5",
+        baseWidth: 400,
+    },
+    {
+        id: "archive-11",
+        path: "/assets/archive/jowy_definitivo.png",
+        tag: "editorial",
+        alt: {
+            es: "Vinilo",
+            en: "Vinilo",
+            cat: "Vinilo",
+        },
+        type: {
+            es: "Artista Jowy",
+            en: "Artista Jowy",
+            cat: "Artista Jowy",
+        },
+        year: "",
+        aspectRatio: "1:1",
+        baseWidth: 400,
+    },
+    {
+        id: "archive-12",
+        path: "/assets/archive/composicion.jpg",
+        tag: "editorial",
+        alt: {
+            es: "Folleto Barcelona Design Week",
+            en: "Folleto Barcelona Design Week",
+            cat: "Folleto Barcelona Design Week",
+        },
+        type: {
+            es: "",
+            en: "",
+            cat: "",
+        },
+        year: "",
+        aspectRatio: "3:2",
+        baseWidth: 550,
+    },
 ];

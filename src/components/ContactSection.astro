@@ -1,5 +1,6 @@
 ---
 import { contactEmail, contactSocialLinks } from "@/constants/contact";
+import { ownerName } from "@/constants/constants";
 import { getLandingSection, type LandingSection } from "@/constants/sections";
 import { useTranslations } from "@/i18n/utils";
 
@@ -18,6 +19,18 @@ const fieldLabelClass =
     "text-[10px] font-bold leading-none text-(--primary)";
 const fieldInputClass =
     "w-full bg-transparent border-0 border-b border-(--primary) py-1.5 text-[14px] md:text-[15px] font-medium text-(--primary) focus:outline-none focus:border-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--secondary) transition-colors";
+
+const contactFormConfig = {
+    fromName: `${ownerName} Portfolio`,
+    subjectPrefix: t.contact.subjectPrefix,
+    submitLabel: t.contact.submitLabel,
+    sendingLabel: t.contact.sendingLabel,
+    validationRequired: t.contact.validationRequired,
+    validationEmail: t.contact.validationEmail,
+    successMessage: t.contact.successMessage,
+    errorMessage: t.contact.errorMessage,
+    notConfiguredError: t.contact.notConfiguredError,
+};
 ---
 
 <section
@@ -64,6 +77,15 @@ const fieldInputClass =
         </div>
 
         <form data-contact-form class="w-full flex flex-col gap-6" novalidate>
+            <input
+                type="checkbox"
+                name="botcheck"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+                class="hidden"
+            />
+
             <div class="w-full flex flex-col gap-2">
                 <label for="contact-name" class={fieldLabelClass}>
                     {t.contact.nameLabel}
@@ -72,6 +94,7 @@ const fieldInputClass =
                     id="contact-name"
                     name="name"
                     type="text"
+                    required
                     autocomplete="name"
                     class={fieldInputClass}
                 />
@@ -85,6 +108,7 @@ const fieldInputClass =
                     id="contact-email"
                     name="email"
                     type="email"
+                    required
                     autocomplete="email"
                     class={fieldInputClass}
                 />
@@ -98,38 +122,232 @@ const fieldInputClass =
                     id="contact-message"
                     name="message"
                     rows="3"
+                    required
                     class={`resize-none ${fieldInputClass}`}
                 ></textarea>
             </div>
 
-            <div class="pt-2">
+            <div class="pt-2 flex flex-wrap items-center gap-4">
                 <button
                     type="submit"
-                    class="cursor-pointer inline-flex items-center justify-center rounded-full bg-black dark:bg-white px-5 py-2.5 text-[16px] font-bold text-white dark:text-black transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    data-contact-submit
+                    class="cursor-pointer inline-flex items-center justify-center rounded-full bg-black dark:bg-white px-5 py-2.5 text-[16px] font-bold text-white dark:text-black transition-opacity hover:opacity-85 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
                     {t.contact.submitLabel}
                 </button>
+
+                <p
+                    data-contact-status
+                    role="status"
+                    aria-live="polite"
+                    class="text-[12px] font-semibold leading-snug text-(--primary) data-[state=error]:text-(--secondary)"
+                ></p>
             </div>
         </form>
     </div>
+
+    <script
+        is:inline
+        type="application/json"
+        data-contact-config
+        set:html={JSON.stringify(contactFormConfig)}
+    />
 </section>
 
 <script>
+    const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
+    interface ContactFormConfig {
+        fromName: string;
+        subjectPrefix: string;
+        submitLabel: string;
+        sendingLabel: string;
+        validationRequired: string;
+        validationEmail: string;
+        successMessage: string;
+        errorMessage: string;
+        notConfiguredError: string;
+    }
+
     let contactController: AbortController | null = null;
+
+    function parseConfig(section: HTMLElement | null): ContactFormConfig | null {
+        const configEl = section?.querySelector<HTMLScriptElement>(
+            "[data-contact-config]",
+        );
+        if (!configEl?.textContent) return null;
+
+        try {
+            return JSON.parse(configEl.textContent) as ContactFormConfig;
+        } catch {
+            return null;
+        }
+    }
+
+    function setStatus(
+        statusEl: HTMLElement | null,
+        state: "idle" | "success" | "error",
+        message = "",
+    ) {
+        if (!statusEl) return;
+        statusEl.dataset.state = state;
+        statusEl.textContent = message;
+    }
 
     function initContactForm() {
         contactController?.abort();
         contactController = new AbortController();
         const { signal } = contactController;
 
+        const accessKey = (
+            import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY ?? ""
+        ).trim();
+
         const forms =
             document.querySelectorAll<HTMLFormElement>("[data-contact-form]");
 
         forms.forEach((form) => {
+            const section = form.closest<HTMLElement>("section");
+            const config = parseConfig(section);
+            const nameInput = form.elements.namedItem(
+                "name",
+            ) as HTMLInputElement | null;
+            const emailInput = form.elements.namedItem(
+                "email",
+            ) as HTMLInputElement | null;
+            const messageInput = form.elements.namedItem(
+                "message",
+            ) as HTMLTextAreaElement | null;
+            const botcheckInput = form.elements.namedItem(
+                "botcheck",
+            ) as HTMLInputElement | null;
+            const submitButton = form.querySelector<HTMLButtonElement>(
+                "[data-contact-submit]",
+            );
+            const statusEl = form.querySelector<HTMLElement>(
+                "[data-contact-status]",
+            );
+
+            if (
+                !config ||
+                !nameInput ||
+                !emailInput ||
+                !messageInput ||
+                !submitButton
+            ) {
+                return;
+            }
+
+            const fields = [nameInput, emailInput, messageInput];
+            let isSubmitting = false;
+
+            const clearFieldErrors = () => {
+                fields.forEach((field) => field.removeAttribute("aria-invalid"));
+            };
+
+            fields.forEach((field) => {
+                field.addEventListener(
+                    "input",
+                    () => {
+                        field.removeAttribute("aria-invalid");
+                        if (statusEl?.dataset.state === "error") {
+                            setStatus(statusEl, "idle");
+                        }
+                    },
+                    { signal },
+                );
+            });
+
             form.addEventListener(
                 "submit",
-                (event) => {
+                async (event) => {
                     event.preventDefault();
+                    if (isSubmitting) return;
+
+                    if (botcheckInput?.checked) {
+                        form.reset();
+                        clearFieldErrors();
+                        return;
+                    }
+
+                    clearFieldErrors();
+
+                    const name = nameInput.value.trim();
+                    const email = emailInput.value.trim();
+                    const message = messageInput.value.trim();
+
+                    const emptyFields = fields.filter(
+                        (field) => field.value.trim().length === 0,
+                    );
+                    if (emptyFields.length > 0) {
+                        emptyFields.forEach((field) =>
+                            field.setAttribute("aria-invalid", "true"),
+                        );
+                        setStatus(statusEl, "error", config.validationRequired);
+                        emptyFields[0].focus();
+                        return;
+                    }
+
+                    if (!emailInput.validity.valid) {
+                        emailInput.setAttribute("aria-invalid", "true");
+                        setStatus(statusEl, "error", config.validationEmail);
+                        emailInput.focus();
+                        return;
+                    }
+
+                    if (!accessKey) {
+                        console.warn(
+                            "Missing PUBLIC_WEB3FORMS_ACCESS_KEY environment variable.",
+                        );
+                        setStatus(statusEl, "error", config.notConfiguredError);
+                        return;
+                    }
+
+                    isSubmitting = true;
+                    submitButton.disabled = true;
+                    submitButton.setAttribute("aria-busy", "true");
+                    submitButton.textContent = config.sendingLabel;
+                    setStatus(statusEl, "idle");
+
+                    try {
+                        const response = await fetch(WEB3FORMS_ENDPOINT, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Accept: "application/json",
+                            },
+                            body: JSON.stringify({
+                                access_key: accessKey,
+                                subject: `${config.subjectPrefix} — ${name}`,
+                                from_name: config.fromName,
+                                replyto: email,
+                                name,
+                                email,
+                                message,
+                            }),
+                        });
+
+                        const data = (await response
+                            .json()
+                            .catch(() => null)) as {
+                            success?: boolean;
+                        } | null;
+
+                        if (response.ok && data?.success === true) {
+                            form.reset();
+                            clearFieldErrors();
+                            setStatus(statusEl, "success", config.successMessage);
+                        } else {
+                            setStatus(statusEl, "error", config.errorMessage);
+                        }
+                    } catch {
+                        setStatus(statusEl, "error", config.errorMessage);
+                    } finally {
+                        isSubmitting = false;
+                        submitButton.disabled = false;
+                        submitButton.removeAttribute("aria-busy");
+                        submitButton.textContent = config.submitLabel;
+                    }
                 },
                 { signal },
             );
