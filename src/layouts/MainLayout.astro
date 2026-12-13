@@ -1,9 +1,20 @@
 ---
-import { ownerName } from "@/constants/constants";
-import Navbar from "@/components/Navbar.astro";
-import Header from "@/components/Header.astro";
+import { contactEmail, contactSocialLinks } from "@/constants/contact";
+import { fullName, ownerName } from "@/constants/constants";
+import type { LandingSection } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import {
+    getHtmlLang,
+    getLocalizedPath,
+    getOgLocale,
+    useTranslations,
+    type Lang,
+} from "@/i18n/utils";
 import IntroAnimation from "@/components/IntroAnimation.astro";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
 import { ClientRouter } from "astro:transitions";
+import interNormalFontUrl from "@/assets/font/Inter-VariableFont_opsz,wght.ttf?url";
 import "@/styles/global.css";
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
@@ -12,38 +23,180 @@ interface Props {
     title: string;
     lang: string;
     description?: string;
-    isIndex?: boolean;
+    seoTitle?: string;
+    sections?: LandingSection[];
+    noindex?: boolean;
+    ogType?: "website" | "profile";
 }
 
 const {
     title,
     lang,
-    description = `${ownerName} Portfolio`,
-    isIndex = false,
+    description,
+    seoTitle,
+    sections,
+    noindex = false,
+    ogType = "website",
 } = Astro.props;
+
+const currentLang = (lang in languages ? lang : defaultLang) as Lang;
+const t = useTranslations(currentLang);
+const htmlLang = getHtmlLang(currentLang);
+const ogLocale = getOgLocale(currentLang);
+
+const resolvedTitle = seoTitle ?? `${title} | ${fullName}`;
+const resolvedDescription = description ?? t.pages.index.description;
+
+const siteOrigin = Astro.site ?? new URL("https://bydebora.es");
+const canonicalPath = noindex
+    ? Astro.url.pathname
+    : getLocalizedPath(Astro.url.pathname, currentLang);
+const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
+const ogImageUrl = new URL("/og-image.jpg", siteOrigin).toString();
+
+const alternates = (Object.keys(languages) as Lang[]).map((code) => ({
+    code,
+    hreflang: getHtmlLang(code),
+    ogLocale: getOgLocale(code),
+    href: new URL(
+        getLocalizedPath(Astro.url.pathname, code),
+        siteOrigin,
+    ).toString(),
+}));
+const xDefaultHref =
+    alternates.find((alt) => alt.code === defaultLang)?.href ??
+    new URL(`/${defaultLang}/`, siteOrigin).toString();
+
+const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebSite",
+            "@id": `${siteOrigin.origin}/#website`,
+            url: siteOrigin.origin,
+            name: `${fullName} — Portfolio`,
+            inLanguage: ["es", "en", "ca"],
+        },
+        {
+            "@type": "Person",
+            "@id": `${siteOrigin.origin}/#person`,
+            name: fullName,
+            alternateName: ownerName,
+            jobTitle: t.landingIntro.roleTitle,
+            url: canonicalUrl,
+            email: contactEmail,
+            image: ogImageUrl,
+            sameAs: contactSocialLinks.map((link) => link.href),
+        },
+    ],
+};
 ---
 
 <!doctype html>
-<html lang={lang} data-page={isIndex ? "index" : "other"}>
+<html lang={htmlLang}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="description" content={description} />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" href="/favicon.ico" />
+        <title>{resolvedTitle}</title>
+        <meta name="description" content={resolvedDescription} />
+        <meta
+            name="robots"
+            content={
+                noindex
+                    ? "noindex, nofollow"
+                    : "index, follow, max-image-preview:large"
+            }
+        />
+        <meta
+            name="theme-color"
+            content="#f6efef"
+            media="(prefers-color-scheme: light)"
+        />
+        <meta
+            name="theme-color"
+            content="#000000"
+            media="(prefers-color-scheme: dark)"
+        />
         <meta name="generator" content={Astro.generator} />
-        <title>{title} | {ownerName} Portfolio</title>
+
+        <link rel="icon" type="image/x-icon" href="/letter-d-multi-size.ico" />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/favicon-32x32.png"
+        />
+        <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="/apple-touch-icon.png"
+        />
+        <link rel="manifest" href="/site.webmanifest" />
+
+        <link
+            rel="preload"
+            href={interNormalFontUrl}
+            as="font"
+            type="font/ttf"
+            crossorigin
+        />
+
+        {!noindex && (
+            <>
+                <link rel="canonical" href={canonicalUrl} />
+                {alternates.map((alt) => (
+                    <link
+                        rel="alternate"
+                        hreflang={alt.hreflang}
+                        href={alt.href}
+                    />
+                ))}
+                <link
+                    rel="alternate"
+                    hreflang="x-default"
+                    href={xDefaultHref}
+                />
+            </>
+        )}
+
+        <meta property="og:type" content={ogType} />
+        <meta property="og:site_name" content={`${fullName} — Portfolio`} />
+        <meta property="og:title" content={resolvedTitle} />
+        <meta property="og:description" content={resolvedDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:locale" content={ogLocale} />
+        {alternates
+            .filter((alt) => alt.code !== currentLang)
+            .map((alt) => (
+                <meta property="og:locale:alternate" content={alt.ogLocale} />
+            ))}
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content={`${fullName} — ${t.landingIntro.roleTitle}`}
+        />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={resolvedTitle} />
+        <meta name="twitter:description" content={resolvedDescription} />
+        <meta name="twitter:image" content={ogImageUrl} />
+
+        {!noindex && (
+            <script
+                is:inline
+                type="application/ld+json"
+                set:html={JSON.stringify(structuredData)}
+            />
+        )}
+
         <ClientRouter />
         <script is:inline>
             // Execute immediately to prevent FOUC and preserve theme across ClientRouter swaps
             (() => {
                 const applyTheme = () => {
-                    const theme =
-                        localStorage.getItem("theme") ||
-                        (window.matchMedia("(prefers-color-scheme: dark)")
-                            .matches
-                            ? "dark"
-                            : "light");
+                    const theme = localStorage.getItem("theme") || "light";
                     if (theme === "dark") {
                         document.documentElement.classList.add("dark");
                     } else {
@@ -57,11 +210,21 @@ const {
     </head>
     <body>
         <IntroAnimation />
-        <Header />
-        <Navbar />
-        <main class="relative">
+        <a
+            href="#main-content"
+            class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:rounded-full focus:bg-(--primary) focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-(--background) focus:outline-2 focus:outline-offset-2 focus:outline-(--secondary)"
+        >
+            {t.a11y.skipToContent}
+        </a>
+        <Navbar lang={lang} sections={sections} />
+        <main
+            id="main-content"
+            tabindex="-1"
+            class="relative pt-16 outline-none"
+        >
             <slot />
         </main>
+        <Footer lang={lang} />
         <Analytics />
         <SpeedInsights />
     </body>

@@ -1,0 +1,438 @@
+---
+import { Image } from "astro:assets";
+import {
+    archiveItems,
+    getArchiveTagLabel,
+    type LocaleKey,
+} from "@/constants/archive";
+import { getLandingSection, type LandingSection } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+import {
+    ARCHIVE_LAYOUT_ALL_KEY,
+    getAspectRatioClass,
+    getBuildArchiveBundle,
+} from "@/utils/archivePacker";
+import {
+    getPublicImageDimensions,
+    type PublicImageDimensions,
+} from "@/utils/imageDimensions";
+
+interface Props {
+    lang: string;
+    section?: LandingSection;
+}
+
+const { lang, section } = Astro.props;
+const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
+const t = useTranslations(lang);
+const currentSection = section ?? getLandingSection(t, "archive");
+const currentYear = new Date().getFullYear();
+
+const { analysis, layouts: archiveLayouts } =
+    getBuildArchiveBundle(archiveItems);
+const defaultLayout = archiveLayouts[ARCHIVE_LAYOUT_ALL_KEY];
+const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
+
+const imageDimensions = new Map<string, PublicImageDimensions>();
+await Promise.all(
+    archiveItems.map(async (item) => {
+        if (typeof item.path !== "string") return;
+        const dims = await getPublicImageDimensions(item.path);
+        if (dims) imageDimensions.set(item.path, dims);
+    }),
+);
+---
+
+<section
+    id={currentSection.id}
+    data-archive-root
+    class="w-full scroll-mt-16 overflow-x-clip bg-(--secondary) px-[5%] py-[10dvh]"
+>
+    <header class="w-full flex flex-col gap-4">
+        <div class="w-full flex justify-end">
+            <span class="text-[11px] font-semibold leading-none text-black">
+                2019 – {currentYear}
+            </span>
+        </div>
+        <h2 class="heading-upper text-left text-black text-[clamp(3rem,12vw,190px)] xl:text-[170px] leading-none">
+            {currentSection.title}
+        </h2>
+    </header>
+
+    <div
+        data-archive-section="filtros-tags"
+        role="group"
+        aria-label={t.a11y.archiveFiltersLabel}
+        class="w-full mt-8 flex flex-wrap items-center justify-start gap-x-6 gap-y-2"
+    >
+        {analysis.filters.map((filter) => {
+            const isSelected = filter.key === ARCHIVE_LAYOUT_ALL_KEY;
+
+            return (
+                <button
+                    type="button"
+                    data-archive-filter={filter.key}
+                    data-filter-label={getArchiveTagLabel(filter.key, locale)}
+                    data-filter-count={String(filter.count)}
+                    data-active={isSelected ? "true" : "false"}
+                    aria-pressed={isSelected ? "true" : "false"}
+                    class="cursor-pointer bg-transparent border-0 px-0 py-1.5 -my-1.5 text-[11px] font-bold leading-none text-black underline-offset-4 hover:underline data-[active=true]:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                >
+                    {getArchiveTagLabel(filter.key, locale)} ({filter.count})
+                </button>
+            );
+        })}
+    </div>
+
+    <p
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+        data-archive-status
+        data-status-template={t.a11y.archiveFilterStatus}
+    ></p>
+
+    <div data-archive-stage class="w-full mt-8">
+        <div
+            data-archive-gallery
+            data-active-layout={defaultLayout.key}
+            class="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 lg:block lg:relative lg:aspect-(--archive-aspect)"
+            style={`--archive-aspect: ${defaultLayout.aspectRatio};`}
+        >
+            {defaultLayout.placements.map((placement) => {
+                const item = itemsById.get(placement.id);
+                if (!item) return null;
+                const dims =
+                    typeof item.path === "string"
+                        ? imageDimensions.get(item.path)
+                        : undefined;
+
+                return (
+                    <figure
+                        data-archive-item={item.id}
+                        data-archive-tag={item.tag}
+                        class="w-full lg:absolute lg:left-(--item-left) lg:top-(--item-top) lg:w-(--item-width) will-change-[transform,opacity]"
+                        style={`--item-left: ${placement.leftPct}%; --item-top: ${placement.topPct}%; --item-width: ${placement.widthPct}%;`}
+                    >
+                        <div
+                            class={`w-full overflow-hidden ${getAspectRatioClass(item.aspectRatio)}`}
+                        >
+                            {item.path === null ? (
+                                <div
+                                    class="w-full h-full bg-black"
+                                    role="img"
+                                    aria-label={item.alt[locale]}
+                                />
+                            ) : typeof item.path === "string" ? (
+                                <img
+                                    src={item.path}
+                                    alt={item.alt[locale]}
+                                    width={dims?.width}
+                                    height={dims?.height}
+                                    class="w-full h-full object-cover block"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            ) : (
+                                <Image
+                                    src={item.path}
+                                    alt={item.alt[locale]}
+                                    class="w-full h-full object-cover block"
+                                />
+                            )}
+                        </div>
+                        <figcaption class="mt-2 w-full flex items-baseline justify-between gap-3 text-[11px] font-bold leading-tight text-black">
+                            <span
+                                class="text-left truncate"
+                                title={item.alt[locale]}
+                            >
+                                {item.alt[locale]}
+                            </span>
+                            <span class="text-right shrink-0 whitespace-nowrap">
+                                {item.type[locale]} {item.year}
+                            </span>
+                        </figcaption>
+                    </figure>
+                );
+            })}
+        </div>
+    </div>
+
+    <script
+        is:inline
+        type="application/json"
+        data-archive-layouts
+        set:html={JSON.stringify(archiveLayouts)}
+    />
+</section>
+
+<script>
+    import gsap from "gsap";
+    import { Flip } from "gsap/Flip";
+    import type {
+        ArchiveLayoutsMap,
+        PackedPlacement,
+    } from "@/utils/archivePacker";
+
+    gsap.registerPlugin(Flip);
+
+    let archiveAbortController: AbortController | null = null;
+
+    const initArchive = () => {
+        archiveAbortController?.abort();
+        archiveAbortController = new AbortController();
+        const { signal } = archiveAbortController;
+
+        document
+            .querySelectorAll<HTMLElement>("[data-archive-root]")
+            .forEach((section) => {
+                const layoutsScript = section.querySelector<HTMLScriptElement>(
+                    "script[data-archive-layouts]",
+                );
+                const stage = section.querySelector<HTMLElement>(
+                    "[data-archive-stage]",
+                );
+                const gallery = section.querySelector<HTMLElement>(
+                    "[data-archive-gallery]",
+                );
+                if (!layoutsScript?.textContent || !stage || !gallery) return;
+
+                const layouts = JSON.parse(
+                    layoutsScript.textContent,
+                ) as ArchiveLayoutsMap;
+                const filterButtons = Array.from(
+                    section.querySelectorAll<HTMLButtonElement>(
+                        "[data-archive-filter]",
+                    ),
+                );
+                const statusEl = section.querySelector<HTMLElement>(
+                    "[data-archive-status]",
+                );
+                const figures = Array.from(
+                    gallery.querySelectorAll<HTMLElement>(
+                        "[data-archive-item]",
+                    ),
+                );
+
+                let activeFlip: gsap.core.Timeline | null = null;
+                let activeHeightTween: gsap.core.Tween | null = null;
+
+                signal.addEventListener("abort", () => {
+                    activeFlip?.kill();
+                    activeHeightTween?.kill();
+                });
+
+                const applyLayout = (filterKey: string) => {
+                    const layout = layouts[filterKey];
+                    if (!layout || gallery.dataset.activeLayout === filterKey) {
+                        return;
+                    }
+
+                    let activeLabel = filterKey;
+                    let activeCount = String(layout.placements.length);
+                    filterButtons.forEach((button) => {
+                        const isActive =
+                            button.dataset.archiveFilter === filterKey;
+                        button.dataset.active = isActive ? "true" : "false";
+                        button.setAttribute(
+                            "aria-pressed",
+                            isActive ? "true" : "false",
+                        );
+                        if (isActive) {
+                            activeLabel =
+                                button.dataset.filterLabel || filterKey;
+                            activeCount =
+                                button.dataset.filterCount || activeCount;
+                        }
+                    });
+                    if (statusEl?.dataset.statusTemplate) {
+                        statusEl.textContent = statusEl.dataset.statusTemplate
+                            .replace("{count}", activeCount)
+                            .replace("{filter}", activeLabel);
+                    }
+
+                    const prefersReducedMotion = window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                    ).matches;
+                    const prevHeight = stage.getBoundingClientRect().height;
+
+                    activeHeightTween?.kill();
+                    activeHeightTween = null;
+                    stage.style.height = "";
+
+                    activeFlip?.kill();
+                    activeFlip = null;
+
+                    figures.forEach((figure) => {
+                        if (figure.dataset.archiveLeaving === "true") {
+                            gsap.killTweensOf(figure);
+                            figure.hidden = true;
+                            figure.classList.add("hidden");
+                            delete figure.dataset.archiveLeaving;
+                            gsap.set(figure, {
+                                clearProps: "opacity,transform,visibility",
+                            });
+                        }
+                    });
+
+                    const placementById = new Map<
+                        string,
+                        { placement: PackedPlacement; index: number }
+                    >(
+                        layout.placements.map((placement, index) => [
+                            placement.id,
+                            { placement, index },
+                        ]),
+                    );
+
+                    const hasLeaving = figures.some((figure) => {
+                        const itemId = figure.dataset.archiveItem;
+                        const isVisible =
+                            !figure.hidden &&
+                            !figure.classList.contains("hidden");
+                        return (
+                            isVisible && (!itemId || !placementById.has(itemId))
+                        );
+                    });
+
+                    const state = prefersReducedMotion
+                        ? null
+                        : Flip.getState(figures, { props: "opacity" });
+
+                    gallery.dataset.activeLayout = layout.key;
+                    gallery.style.setProperty(
+                        "--archive-aspect",
+                        String(layout.aspectRatio),
+                    );
+
+                    figures.forEach((figure) => {
+                        const itemId = figure.dataset.archiveItem;
+                        const entry = itemId
+                            ? placementById.get(itemId)
+                            : undefined;
+
+                        if (!entry) {
+                            figure.hidden = true;
+                            figure.classList.add("hidden");
+                            return;
+                        }
+
+                        const { placement, index } = entry;
+                        figure.hidden = false;
+                        figure.classList.remove("hidden");
+                        figure.style.setProperty(
+                            "--item-left",
+                            `${placement.leftPct}%`,
+                        );
+                        figure.style.setProperty(
+                            "--item-top",
+                            `${placement.topPct}%`,
+                        );
+                        figure.style.setProperty(
+                            "--item-width",
+                            `${placement.widthPct}%`,
+                        );
+                        figure.style.order = String(index);
+
+                        if (prefersReducedMotion) {
+                            gsap.set(figure, {
+                                clearProps: "opacity,transform,visibility",
+                            });
+                        } else {
+                            figure.style.opacity = "1";
+                        }
+                    });
+
+                    if (prefersReducedMotion || !state) return;
+
+                    const nextHeight = gallery.getBoundingClientRect().height;
+                    if (Math.abs(nextHeight - prevHeight) > 1) {
+                        activeHeightTween = gsap.fromTo(
+                            stage,
+                            { height: prevHeight },
+                            {
+                                height: nextHeight,
+                                duration: 0.65,
+                                ease: "power3.inOut",
+                                clearProps: "height",
+                                onComplete: () => {
+                                    activeHeightTween = null;
+                                },
+                            },
+                        );
+                    }
+
+                    activeFlip = Flip.from(state, {
+                        targets: figures,
+                        duration: 0.7,
+                        ease: "power3.inOut",
+                        scale: true,
+                        nested: true,
+                        prune: true,
+                        absoluteOnLeave: true,
+                        onEnter: (elements) =>
+                            gsap.fromTo(
+                                elements,
+                                { opacity: 0, y: 28, scale: 0.94 },
+                                {
+                                    opacity: 1,
+                                    y: 0,
+                                    scale: 1,
+                                    duration: 0.65,
+                                    delay: hasLeaving ? 0.08 : 0,
+                                    stagger: { amount: 0.18, from: "start" },
+                                    ease: "power3.out",
+                                    overwrite: "auto",
+                                    clearProps: "transform",
+                                },
+                            ),
+                        onLeave: (elements) => {
+                            elements.forEach((el) => {
+                                (el as HTMLElement).dataset.archiveLeaving =
+                                    "true";
+                            });
+                            return gsap.to(elements, {
+                                opacity: 0,
+                                y: -16,
+                                scale: 0.94,
+                                duration: 0.36,
+                                stagger: { amount: 0.08, from: "start" },
+                                ease: "power2.inOut",
+                                overwrite: "auto",
+                                onComplete: () => {
+                                    elements.forEach((el) => {
+                                        const htmlEl = el as HTMLElement;
+                                        delete htmlEl.dataset.archiveLeaving;
+                                        gsap.set(htmlEl, {
+                                            clearProps:
+                                                "opacity,transform,visibility",
+                                        });
+                                    });
+                                },
+                            });
+                        },
+                        onComplete: () => {
+                            activeFlip = null;
+                        },
+                    });
+                };
+
+                filterButtons.forEach((button) => {
+                    button.addEventListener(
+                        "click",
+                        () => {
+                            const key = button.dataset.archiveFilter;
+                            if (key) applyLayout(key);
+                        },
+                        { signal },
+                    );
+                });
+            });
+    };
+
+    document.addEventListener("astro:page-load", initArchive);
+    if (document.readyState !== "loading") {
+        initArchive();
+    }
+</script>

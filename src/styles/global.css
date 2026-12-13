@@ -1,178 +1,114 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* PP Neue Machina INKTRAP */
+/* Inter (Variable) */
 @font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapLight.otf') format('opentype');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
+    font-family: "Inter";
+    src: url("../assets/font/Inter-VariableFont_opsz,wght.ttf")
+        format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
 }
 @font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapLightItalic.otf') format('opentype');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapRegular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapRegularItalic.otf') format('opentype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapUltrabold.otf') format('opentype');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Inktrap';
-  src: url('../assets/fonts/PPNeueMachina-InktrapUltraboldItalic.otf') format('opentype');
-  font-weight: 800;
-  font-style: italic;
-  font-display: swap;
+    font-family: "Inter";
+    src: url("../assets/font/Inter-Italic-VariableFont_opsz,wght.ttf")
+        format("truetype");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
 }
 
-/* PP Neue Machina PLAIN */
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainLight.otf') format('opentype');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainLightItalic.otf') format('opentype');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainRegular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainRegularItalic.otf') format('opentype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainUltrabold.otf') format('opentype');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'PP Neue Machina Plain';
-  src: url('../assets/fonts/PPNeueMachina-PlainUltraboldItalic.otf') format('opentype');
-  font-weight: 800;
-  font-style: italic;
-  font-display: swap;
-}
-
- @theme {
-  --color-primary: var(--primary);
-  --color-background: var(--background);
-  --font-sans: 'PP Neue Machina Inktrap', sans-serif;
-  --font-ink: 'PP Neue Machina Inktrap', sans-serif;
-  --font-plain: 'PP Neue Machina Plain', sans-serif;
+@theme {
+    --color-primary: var(--primary);
+    --color-secondary: var(--secondary);
+    --color-background: var(--background);
+    --font-sans: "Inter", sans-serif;
+    --font-ink: "Inter", sans-serif;
+    --font-plain: "Inter", sans-serif;
 }
 
 :root {
-  --primary: #EB0000;
-  --background: #F6EFEF;
+    --primary: #000000;
+    --secondary: #ff78ae;
+    --background: #f6efef;
 }
 
 /* Modo oscuro activado por clase .dark en el elemento html */
 .dark {
-  --primary: #FFFFFF;
-  --background: #000000;
+    --primary: #ffffff;
+    --background: #000000;
+}
+
+@utility heading-upper {
+    font-family: var(--font-ink);
+    font-weight: 800;
+    text-transform: uppercase;
 }
 
 html,
 body {
-	margin: 0;
-	font-family: 'PP Neue Machina Inktrap', sans-serif;
-	width: 100%;
-	height: 100%;
-	font-weight: 400;
-
-	background-color: var(--background);
-	color: var(--primary);
-	transition: background-color 0.3s ease, color 0.3s ease;
-  overflow: hidden; /* Evita scroll en el body para delegarlo al main */
+    margin: 0;
+    width: 100%;
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    background-color: var(--background);
+    color: var(--primary);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
 }
 
-/* Solo en el index el scroll es global */
-html[data-page="index"] {
-  overflow-y: auto !important;
-  height: auto;
+html {
+    height: 100%;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) transparent;
 }
 
-html[data-page="index"] body {
-  overflow: visible !important;
-  height: auto;
-  min-height: 100vh;
+:target,
+:focus {
+    scroll-margin-top: 5rem;
 }
 
-main {
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  overflow-y: overlay; /* Soporte para navegadores que lo permiten */
-  overflow-x: hidden;
+@keyframes intro-marquee {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
 }
 
-html[data-page="index"] main {
-  overflow: visible;
-  height: auto;
+.intro-marquee-track {
+    animation: intro-marquee 35s linear infinite;
+    will-change: transform;
 }
 
-@media (min-width: 768px) {
-  main {
-    width: 60%;
-    margin-left: 40%;
-  }
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .intro-marquee-track {
+        animation: none;
+    }
 }
 
-/* Estilización de la barra de scroll para que sea sutil y no ocupe espacio visual */
-main::-webkit-scrollbar,
-html[data-page="index"]::-webkit-scrollbar {
-  width: 6px;
+body {
+    min-height: 100%;
 }
 
-main::-webkit-scrollbar-track,
-html[data-page="index"]::-webkit-scrollbar-track {
-  background: transparent;
+html::-webkit-scrollbar {
+    width: 6px;
 }
 
-main::-webkit-scrollbar-thumb,
-html[data-page="index"]::-webkit-scrollbar-thumb {
-  background-color: var(--primary);
-  border-radius: 10px;
+html::-webkit-scrollbar-track {
+    background: transparent;
 }
 
-/* Firefox */
-main,
-html[data-page="index"] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary) transparent;
+html::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 10px;
 }

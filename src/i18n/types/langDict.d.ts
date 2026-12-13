@@ -1,116 +1,81 @@
 // src/i18n/types/langDict.d.ts
+import type { LandingSectionId } from "@/constants/sections";
 
-export interface Section {
-  id: string;
-  title: string;
-  description?: string | string[];
-  component?: any;
+export type SectionsContent = Record<LandingSectionId, string>;
+
+export interface NavContent {
+    toggleTheme: string;
+    changeLanguage: string;
+    openMenu: string;
+    closeMenu: string;
+}
+
+export interface A11yContent {
+    skipToContent: string;
+    primaryNavLabel: string;
+    archiveFiltersLabel: string;
+    archiveFilterStatus: string;
+}
+
+export interface IntroSectionContent {
+    roleTitle: string;
+    tags: [string, string, string, string];
+    description: string;
+    ctaProjects: string;
+    ctaContact: string;
+    statement: string;
+}
+
+export interface ContactSectionContent {
+    headline: string;
+    nameLabel: string;
+    emailLabel: string;
+    messageLabel: string;
+    submitLabel: string;
+    sendingLabel: string;
+    subjectPrefix: string;
+    validationRequired: string;
+    validationEmail: string;
+    successMessage: string;
+    errorMessage: string;
+    notConfiguredError: string;
+    opensInNewWindow: string;
+}
+
+export interface FooterContent {
+    rightsReserved: string;
+    designedBy: string;
+    andDevelopedBy: string;
 }
 
 export interface PageContent {
-  title: string;
+    title: string;
+    seoTitle: string;
+    description: string;
 }
 
-export interface ProjectsContent extends PageContent {
-  sections: Section[];
+export interface NotFoundPageContent {
+    title: string;
+    heading: string;
+    description: string;
+    ctaHome: string;
 }
 
-export interface ContactContent extends PageContent {
-  email?: string;
-  socials?: {
-    instagram?: string;
-    linkedin?: string;
-    behance?: string;
-  };
-  form: {
-    name: string;
-    email: string;
-    message: string;
-    submit: string;
-    success: string;
-  };
-}
-
-export interface ExperienceItem {
-  role: string;
-  company: string;
-  period: string;
-  companySubtitle?: string;
-  tasks: string[];
-}
-
-export interface EducationItem {
-  degree: string;
-  period: string;
-  institution: string;
-}
-
-export interface AwardItem {
-  title: string;
-  year: string;
-  category?: string;
-  description: string;
-}
-
-export interface SkillCategory {
-  title: string;
-  items: string[];
-}
-
-export interface PersonalProjects {
-  title: string;
-  linkText: string;
-  items: string[];
-}
-
-export interface AboutMeContent extends PageContent {
-  greeting: string;
-  bio: string[];
-  experienceTitle: string;
-  experience: ExperienceItem[];
-  educationTitle: string;
-  education: EducationItem[];
-  awardsTitle: string;
-  awards: AwardItem[];
-  skillsTitle: string;
-  skills: SkillCategory[];
-  personalProjects: PersonalProjects;
-}
-
-export interface InspoContent extends PageContent {
-  images?: {
-    url: string;
-    caption?: string;
-  }[];
-}
-
-export interface LastProjectContent extends PageContent {
-  description: string[];
-}
-
-/**
- * Define aquí todas las páginas del sitio.
- * Esto permite centralizar la estructura y derivar otros tipos automáticamente.
- */
 export interface PageMap {
-  index: PageContent;
-  projects: ProjectsContent;
-  aboutMe: AboutMeContent;
-  contact: ContactContent;
-  inspo: InspoContent;
-  lastProject: LastProjectContent;
+    index: PageContent;
+    about: PageContent;
+    notFound: NotFoundPageContent;
 }
-
-/**
- * Las claves de navegación suelen ser un subconjunto de las páginas.
- * Excluimos 'index' ya que suele ser el logo/home link en el header.
- */
-export type NavKey = Exclude<keyof PageMap, 'index'>;
 
 export default interface LangDict {
-  intro: {
-    phrases: [string, string]; // Tupla estricta para asegurar siempre dos frases en la intro
-  };
-  pages: PageMap;
-  nav: Record<NavKey, string>;
+    intro: {
+        phrases: [string, string];
+    };
+    nav: NavContent;
+    a11y: A11yContent;
+    sections: SectionsContent;
+    landingIntro: IntroSectionContent;
+    contact: ContactSectionContent;
+    footer: FooterContent;
+    pages: PageMap;
 }
