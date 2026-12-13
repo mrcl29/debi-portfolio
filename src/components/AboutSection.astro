@@ -7,6 +7,7 @@ import {
 } from "@/constants/about";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
+import { getPublicImageDimensions } from "@/utils/imageDimensions";
 
 interface Props {
     lang: string;
@@ -15,6 +16,7 @@ interface Props {
 const { lang } = Astro.props;
 const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
 const t = useTranslations(lang);
+const photoDimensions = await getPublicImageDimensions(aboutContent.photo.src);
 
 const sectionTitleClass =
     "heading-upper text-(--primary) text-[clamp(2.25rem,5vw,80px)] leading-[0.98] tracking-tight wrap-break-word";
@@ -33,7 +35,10 @@ const bodyTextClass =
                     <img
                         src={aboutContent.photo.src}
                         alt={aboutContent.photo.alt[locale]}
+                        width={photoDimensions?.width}
+                        height={photoDimensions?.height}
                         loading="eager"
+                        fetchpriority="high"
                         decoding="async"
                         class="h-full w-full object-cover block"
                     />

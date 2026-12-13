@@ -3,8 +3,18 @@ import { defineConfig } from "astro/config";
 
 import tailwindcss from "@tailwindcss/vite";
 
+const env =
+    /** @type {{ process?: { env?: Record<string, string | undefined> } }} */ (
+        globalThis
+    ).process?.env ?? {};
+
+const rawSite = env.SITE_URL?.trim() || "https://bydebora.es";
+
+const site = rawSite.replace(/\/+$/, "");
+
 // https://astro.build/config
 export default defineConfig({
+    site,
     prefetch: true,
     i18n: {
         defaultLocale: "es",

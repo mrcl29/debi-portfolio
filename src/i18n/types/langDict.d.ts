@@ -10,6 +10,13 @@ export interface NavContent {
     closeMenu: string;
 }
 
+export interface A11yContent {
+    skipToContent: string;
+    primaryNavLabel: string;
+    archiveFiltersLabel: string;
+    archiveFilterStatus: string;
+}
+
 export interface IntroSectionContent {
     roleTitle: string;
     tags: [string, string, string, string];
@@ -43,11 +50,21 @@ export interface FooterContent {
 
 export interface PageContent {
     title: string;
+    seoTitle: string;
+    description: string;
+}
+
+export interface NotFoundPageContent {
+    title: string;
+    heading: string;
+    description: string;
+    ctaHome: string;
 }
 
 export interface PageMap {
     index: PageContent;
     about: PageContent;
+    notFound: NotFoundPageContent;
 }
 
 export default interface LangDict {
@@ -55,6 +72,7 @@ export default interface LangDict {
         phrases: [string, string];
     };
     nav: NavContent;
+    a11y: A11yContent;
     sections: SectionsContent;
     landingIntro: IntroSectionContent;
     contact: ContactSectionContent;

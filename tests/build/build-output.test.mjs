@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { LANDING_SECTION_IDS } from "@/constants/sections";
 import { languages } from "@/i18n/ui";
+import { getHtmlLang } from "@/i18n/utils";
 
 const LOCALES = Object.keys(languages);
 const repoRoot = path.resolve(
@@ -14,17 +15,58 @@ const repoRoot = path.resolve(
 );
 const distDir = path.join(repoRoot, "dist");
 
-function readDistHtml(relPath) {
+function readDistFile(relPath) {
     const filePath = path.join(distDir, relPath);
     assert.ok(fs.existsSync(filePath), `Missing built file: dist/${relPath}`);
     return fs.readFileSync(filePath, "utf8");
 }
 
+function assertSeoAndA11yBasics(html, fileLabel, expectedHtmlLang) {
+    assert.ok(
+        html.includes(`<html lang="${expectedHtmlLang}"`),
+        `${fileLabel} must use <html lang="${expectedHtmlLang}">`,
+    );
+    assert.ok(
+        html.includes('<link rel="canonical" href="https://bydebora.es/'),
+        `${fileLabel} must include canonical link for bydebora.es`,
+    );
+    assert.ok(
+        html.includes('hreflang="x-default"'),
+        `${fileLabel} must include x-default hreflang`,
+    );
+    assert.ok(
+        html.includes('property="og:image"'),
+        `${fileLabel} must include og:image meta`,
+    );
+    assert.ok(
+        html.includes('type="application/ld+json"'),
+        `${fileLabel} must include JSON-LD structured data`,
+    );
+    assert.ok(
+        html.includes('href="#main-content"'),
+        `${fileLabel} must include skip link to #main-content`,
+    );
+    const h1Count = (html.match(/<h1[\s>]/g) ?? []).length;
+    assert.equal(
+        h1Count,
+        1,
+        `${fileLabel} must render exactly 1 <h1> (found ${h1Count})`,
+    );
+}
+
 describe("built static site smoke tests", () => {
-    it("emits root and localized landing and about routes", () => {
+    it("emits root, SEO, icon, 404, and localized landing and about routes", () => {
         const expectedRoutes = [
             "index.html",
             "about/index.html",
+            "404.html",
+            "robots.txt",
+            "sitemap.xml",
+            "site.webmanifest",
+            "og-image.jpg",
+            "apple-touch-icon.png",
+            "favicon-32x32.png",
+            "letter-d-multi-size.ico",
             ...LOCALES.flatMap((lang) => [
                 `${lang}/index.html`,
                 `${lang}/about/index.html`,
@@ -37,10 +79,14 @@ describe("built static site smoke tests", () => {
         }
     });
 
-    it("renders localized landing pages with section IDs, relative anchors, and no about links", () => {
+    it("renders localized landing pages with section IDs, SEO, single h1, and no about links", () => {
         for (const lang of LOCALES) {
-            const html = readDistHtml(`${lang}/index.html`);
-            assert.ok(html.includes(`<html lang="${lang}"`));
+            const html = readDistFile(`${lang}/index.html`);
+            assertSeoAndA11yBasics(
+                html,
+                `dist/${lang}/index.html`,
+                getHtmlLang(lang),
+            );
             assert.ok(html.includes("<footer"));
             assert.ok(!html.includes(`/${lang}/about/`));
 
@@ -57,10 +103,14 @@ describe("built static site smoke tests", () => {
         }
     });
 
-    it("renders standalone localized About pages with cross-page landing links and language switcher", () => {
+    it("renders standalone localized About pages with SEO, single h1, landing links, and language switcher", () => {
         for (const lang of LOCALES) {
-            const html = readDistHtml(`${lang}/about/index.html`);
-            assert.ok(html.includes(`<html lang="${lang}"`));
+            const html = readDistFile(`${lang}/about/index.html`);
+            assertSeoAndA11yBasics(
+                html,
+                `dist/${lang}/about/index.html`,
+                getHtmlLang(lang),
+            );
             assert.ok(html.includes("<footer"));
             assert.ok(html.includes(`href="/${lang}/#projects"`));
             assert.ok(html.includes(`href="/${lang}/#contact"`));
@@ -72,5 +122,30 @@ describe("built static site smoke tests", () => {
                 );
             }
         }
+    });
+
+    it("emits valid sitemap.xml, robots.txt, and noindex 404.html", () => {
+        const sitemap = readDistFile("sitemap.xml");
+        assert.ok(sitemap.includes('hreflang="ca"'));
+        assert.ok(sitemap.includes('hreflang="x-default"'));
+        assert.ok(sitemap.includes("https://bydebora.es/"));
+        for (const lang of LOCALES) {
+            assert.ok(
+                sitemap.includes(`<loc>https://bydebora.es/${lang}/</loc>`),
+            );
+            assert.ok(
+                sitemap.includes(
+                    `<loc>https://bydebora.es/${lang}/about/</loc>`,
+                ),
+            );
+        }
+
+        const robots = readDistFile("robots.txt");
+        assert.ok(robots.includes("User-agent: *"));
+        assert.ok(robots.includes("Sitemap: https://bydebora.es/sitemap.xml"));
+
+        const notFound = readDistFile("404.html");
+        assert.ok(notFound.includes('content="noindex, nofollow"'));
+        assert.ok(notFound.includes("404"));
     });
 });

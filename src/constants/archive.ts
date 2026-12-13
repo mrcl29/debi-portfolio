@@ -71,7 +71,7 @@ export interface ArchiveItem {
 export const archiveItems: ArchiveItem[] = [
     {
         id: "archive-01",
-        path: "/assets/archive/esment_escola.png",
+        path: "/assets/archive/esment_escola.webp",
         tag: "branding",
         alt: {
             es: "RRSS - Esment Escola",
@@ -89,7 +89,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-02",
-        path: "/assets/archive/palma.jpg",
+        path: "/assets/archive/palma.webp",
         tag: "editorial",
         alt: {
             es: "PALMA",
@@ -107,7 +107,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-03",
-        path: "/assets/archive/app.png",
+        path: "/assets/archive/app.webp",
         tag: "branding",
         alt: {
             es: "Diseño APP - Método 6",
@@ -125,7 +125,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-04",
-        path: "/assets/archive/london_2022.jpg",
+        path: "/assets/archive/london_2022.webp",
         tag: "otros",
         alt: {
             es: "LONDON 2022",
@@ -133,9 +133,9 @@ export const archiveItems: ArchiveItem[] = [
             cat: "LONDON 2022",
         },
         type: {
-            es: "Fujufilm Superia X-tra",
-            en: "Fujufilm Superia X-tra",
-            cat: "Fujufilm Superia X-tra",
+            es: "Fujifilm Superia X-tra",
+            en: "Fujifilm Superia X-tra",
+            cat: "Fujifilm Superia X-tra",
         },
         year: "",
         aspectRatio: "16:9",
@@ -143,7 +143,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-05",
-        path: "/assets/archive/london.jpg",
+        path: "/assets/archive/london.webp",
         tag: "otros",
         alt: {
             es: "LONDON",
@@ -151,9 +151,9 @@ export const archiveItems: ArchiveItem[] = [
             cat: "LONDON",
         },
         type: {
-            es: "Fujufilm Superia X-tra",
-            en: "Fujufilm Superia X-tra",
-            cat: "Fujufilm Superia X-tra",
+            es: "Fujifilm Superia X-tra",
+            en: "Fujifilm Superia X-tra",
+            cat: "Fujifilm Superia X-tra",
         },
         year: "",
         aspectRatio: "4:5",
@@ -161,7 +161,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-06",
-        path: "/assets/archive/italia.jpg",
+        path: "/assets/archive/italia.webp",
         tag: "branding",
         alt: {
             es: "ITALIA",
@@ -169,9 +169,9 @@ export const archiveItems: ArchiveItem[] = [
             cat: "ITÀLIA",
         },
         type: {
-            es: "AGPHA - B&N",
-            en: "AGPHA - B&W",
-            cat: "AGPHA - B&N",
+            es: "AGFA - B&N",
+            en: "AGFA - B&W",
+            cat: "AGFA - B&N",
         },
         year: "",
         aspectRatio: "4:5",
@@ -179,7 +179,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-07",
-        path: "/assets/archive/bolsa_de_tela.png",
+        path: "/assets/archive/bolsa_de_tela.webp",
         tag: "branding",
         alt: {
             es: "Bolsa de tela - Esment Escola Professional",
@@ -197,7 +197,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-08",
-        path: "/assets/archive/italia_2023.jpg",
+        path: "/assets/archive/italia_2023.webp",
         tag: "otros",
         alt: {
             es: "ITALIA 2023",
@@ -215,7 +215,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-09",
-        path: "/assets/archive/señal_de_orientacion.jpg",
+        path: "/assets/archive/senal_de_orientacion.webp",
         tag: "señaletica",
         alt: {
             es: "Señal de orientación",
@@ -233,7 +233,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-10",
-        path: "/assets/archive/2.jpg",
+        path: "/assets/archive/2.webp",
         tag: "editorial",
         alt: {
             es: "Dirección de Arte",
@@ -251,7 +251,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-11",
-        path: "/assets/archive/jowy_definitivo.png",
+        path: "/assets/archive/jowy_definitivo.webp",
         tag: "editorial",
         alt: {
             es: "Vinilo",
@@ -269,7 +269,7 @@ export const archiveItems: ArchiveItem[] = [
     },
     {
         id: "archive-12",
-        path: "/assets/archive/composicion.jpg",
+        path: "/assets/archive/composicion.webp",
         tag: "editorial",
         alt: {
             es: "Folleto Barcelona Design Week",

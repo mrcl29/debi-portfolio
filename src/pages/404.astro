@@ -1,0 +1,53 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import { getLandingSections } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import { useTranslations, type Lang } from "@/i18n/utils";
+
+const lang = defaultLang;
+const t = useTranslations(lang);
+const landingSections = getLandingSections(t);
+const localeLinks = (Object.keys(languages) as Lang[]).map((code) => ({
+    code,
+    label: languages[code],
+    href: `/${code}/`,
+}));
+---
+
+<MainLayout
+    title={t.pages.notFound.title}
+    seoTitle={`404 — ${t.pages.notFound.title}`}
+    description={t.pages.notFound.description}
+    lang={lang}
+    sections={landingSections}
+    noindex={true}
+>
+    <section class="w-full min-h-[calc(100dvh-12rem)] px-[5%] py-[10dvh] flex flex-col justify-center items-start gap-6">
+        <p class="heading-upper text-[clamp(4rem,16vw,180px)] leading-none text-(--secondary)">
+            404
+        </p>
+        <h1 class="heading-upper text-[clamp(1.75rem,4vw,56px)] leading-tight text-(--primary)">
+            {t.pages.notFound.heading}
+        </h1>
+        <p class="max-w-xl text-[16px] md:text-[18px] font-medium leading-relaxed text-(--primary)">
+            {t.pages.notFound.description}
+        </p>
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+            {localeLinks.map((item, idx) => (
+                <a
+                    href={item.href}
+                    class:list={[
+                        "inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[15px] font-bold transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary",
+                        idx === 0
+                            ? "bg-black dark:bg-white text-white dark:text-black hover:opacity-85"
+                            : "border border-black dark:border-white text-(--primary) hover:border-secondary hover:text-secondary",
+                    ]}
+                >
+                    {idx === 0
+                        ? t.pages.notFound.ctaHome
+                        : `${item.label} (/${item.code}/)`}
+                </a>
+            ))}
+        </div>
+    </section>
+</MainLayout>

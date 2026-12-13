@@ -1,5 +1,5 @@
 // src/i18n/ui.ts
-import { fullOwnerName } from "@/constants/constants";
+import { fullName, fullOwnerName } from "@/constants/constants";
 import type langDict from "./types/langDict";
 
 export const languages = {
@@ -23,6 +23,12 @@ export const ui: Record<keyof typeof languages, langDict> = {
             changeLanguage: "Cambiar idioma",
             openMenu: "Abrir menú",
             closeMenu: "Cerrar menú",
+        },
+        a11y: {
+            skipToContent: "Saltar al contenido",
+            primaryNavLabel: "Navegación principal",
+            archiveFiltersLabel: "Filtrar archivo por categoría",
+            archiveFilterStatus: "Mostrando {count} elementos en {filter}",
         },
         sections: {
             projects: "Proyectos",
@@ -71,9 +77,22 @@ export const ui: Record<keyof typeof languages, langDict> = {
         pages: {
             index: {
                 title: "Inicio",
+                seoTitle: `${fullName} — Diseñadora gráfica y Directora de Arte`,
+                description:
+                    "Portfolio de Debora Milenova, diseñadora gráfica y directora de arte en Mallorca. Proyectos de identidad visual, branding, dirección editorial y eventos.",
             },
             about: {
                 title: "Sobre mí",
+                seoTitle: `Sobre mí — ${fullName} | Diseño Gráfico y Dirección de Arte`,
+                description:
+                    "Trayectoria profesional, formación y reconocimientos de Debora Milenova, diseñadora gráfica y directora de arte especializada en branding y editorial.",
+            },
+            notFound: {
+                title: "Página no encontrada",
+                heading: "Página no encontrada",
+                description:
+                    "La página que buscas no existe o ha sido movida. Puedes volver al portfolio principal en tu idioma.",
+                ctaHome: "Volver al inicio",
             },
         },
     },
@@ -89,6 +108,12 @@ export const ui: Record<keyof typeof languages, langDict> = {
             changeLanguage: "Change language",
             openMenu: "Open menu",
             closeMenu: "Close menu",
+        },
+        a11y: {
+            skipToContent: "Skip to content",
+            primaryNavLabel: "Primary navigation",
+            archiveFiltersLabel: "Filter archive by category",
+            archiveFilterStatus: "Showing {count} items in {filter}",
         },
         sections: {
             projects: "Projects",
@@ -132,9 +157,22 @@ export const ui: Record<keyof typeof languages, langDict> = {
         pages: {
             index: {
                 title: "Home",
+                seoTitle: `${fullName} — Graphic Designer & Art Director`,
+                description:
+                    "Portfolio of Debora Milenova, graphic designer and art director. Projects in visual identity, branding, editorial direction, and event design.",
             },
             about: {
                 title: "About me",
+                seoTitle: `About me — ${fullName} | Graphic Design & Art Direction`,
+                description:
+                    "Work experience, education, and awards of Debora Milenova, graphic designer and art director focused on branding and editorial design.",
+            },
+            notFound: {
+                title: "Page not found",
+                heading: "Page not found",
+                description:
+                    "The page you are looking for does not exist or has moved. Return to the main portfolio in your preferred language.",
+                ctaHome: "Back to home",
             },
         },
     },
@@ -150,6 +188,12 @@ export const ui: Record<keyof typeof languages, langDict> = {
             changeLanguage: "Canviar idioma",
             openMenu: "Obrir menú",
             closeMenu: "Tancar menú",
+        },
+        a11y: {
+            skipToContent: "Saltar al contingut",
+            primaryNavLabel: "Navegació principal",
+            archiveFiltersLabel: "Filtrar arxiu per categoria",
+            archiveFilterStatus: "Mostrant {count} elements a {filter}",
         },
         sections: {
             projects: "Projectes",
@@ -198,9 +242,22 @@ export const ui: Record<keyof typeof languages, langDict> = {
         pages: {
             index: {
                 title: "Inici",
+                seoTitle: `${fullName} — Dissenyadora gràfica i Directora d'Art`,
+                description:
+                    "Portfoli de Debora Milenova, dissenyadora gràfica i directora d'art a Mallorca. Projectes d'identitat visual, branding, editorial i esdeveniments.",
             },
             about: {
                 title: "Sobre mi",
+                seoTitle: `Sobre mi — ${fullName} | Disseny Gràfic i Direcció d'Art`,
+                description:
+                    "Trajectòria professional, formació i reconeixements de Debora Milenova, dissenyadora gràfica i directora d'art especialitzada en branding.",
+            },
+            notFound: {
+                title: "Pàgina no trobada",
+                heading: "Pàgina no trobada",
+                description:
+                    "La pàgina que cerques no existeix o s'ha mogut. Pots tornar al portfoli principal en el teu idioma.",
+                ctaHome: "Tornar a l'inici",
             },
         },
     },

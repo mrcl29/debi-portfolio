@@ -1,15 +1,30 @@
 ---
 import { Image } from "astro:assets";
-import { introCarouselImages } from "@/constants/carousel";
+import { introCarouselImages, type LocaleKey } from "@/constants/carousel";
 import { shortName, shortYear } from "@/constants/constants";
+import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
+import {
+    getPublicImageDimensions,
+    type PublicImageDimensions,
+} from "@/utils/imageDimensions";
 
 interface Props {
     lang: string;
 }
 
 const { lang } = Astro.props;
+const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
 const t = useTranslations(lang);
+
+const imageDimensions = new Map<string, PublicImageDimensions>();
+await Promise.all(
+    introCarouselImages.map(async (slide) => {
+        if (typeof slide.src !== "string") return;
+        const dims = await getPublicImageDimensions(slide.src);
+        if (dims) imageDimensions.set(slide.src, dims);
+    }),
+);
 
 const MIN_SLIDES_PER_TRACK = 6;
 const repeatCount =
@@ -91,28 +106,47 @@ const marqueeDuration = `${Math.max(18, trackSlides.length * 6)}s`;
                         class="flex h-full shrink-0 gap-6 pr-6"
                         aria-hidden={groupIndex === 1 ? "true" : undefined}
                     >
-                        {trackSlides.map((slide) => (
-                            <div
-                                class="h-full aspect-4/5 shrink-0 overflow-hidden bg-secondary"
-                                aria-hidden={!slide.src ? "true" : undefined}
-                            >
-                                {typeof slide.src === "string" ? (
-                                    <img
-                                        src={slide.src}
-                                        alt={groupIndex === 0 ? slide.alt : ""}
-                                        loading="lazy"
-                                        decoding="async"
-                                        class="h-full w-full object-cover"
-                                    />
-                                ) : slide.src ? (
-                                    <Image
-                                        src={slide.src}
-                                        alt={groupIndex === 0 ? slide.alt : ""}
-                                        class="h-full w-full object-cover"
-                                    />
-                                ) : null}
-                            </div>
-                        ))}
+                        {trackSlides.map((slide) => {
+                            const dims =
+                                typeof slide.src === "string"
+                                    ? imageDimensions.get(slide.src)
+                                    : undefined;
+
+                            return (
+                                <div
+                                    class="h-full aspect-4/5 shrink-0 overflow-hidden bg-secondary"
+                                    aria-hidden={
+                                        !slide.src ? "true" : undefined
+                                    }
+                                >
+                                    {typeof slide.src === "string" ? (
+                                        <img
+                                            src={slide.src}
+                                            alt={
+                                                groupIndex === 0
+                                                    ? slide.alt[locale]
+                                                    : ""
+                                            }
+                                            width={dims?.width}
+                                            height={dims?.height}
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="h-full w-full object-cover"
+                                        />
+                                    ) : slide.src ? (
+                                        <Image
+                                            src={slide.src}
+                                            alt={
+                                                groupIndex === 0
+                                                    ? slide.alt[locale]
+                                                    : ""
+                                            }
+                                            class="h-full w-full object-cover"
+                                        />
+                                    ) : null}
+                                </div>
+                            );
+                        })}
                     </div>
                 ))}
             </div>

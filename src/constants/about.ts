@@ -269,9 +269,9 @@ export const aboutContent: AboutPageContent = {
                 cat: "Grau en Disseny Gràfic",
             },
             institution: {
-                es: "EASDIB · Palma ",
-                en: "EASDIB · Palma ",
-                cat: "EASDIB · Palma ",
+                es: "EASDIB · Palma",
+                en: "EASDIB · Palma",
+                cat: "EASDIB · Palma",
             },
             startYear: "2021",
             endYear: "2025",
@@ -286,7 +286,7 @@ export const aboutContent: AboutPageContent = {
                 cat: "Finalista · Art Jove 2024",
             },
             subtitle: {
-                es: "ESPECIALIDAD DISEÑO GÁFICO // 2023",
+                es: "ESPECIALIDAD DISEÑO GRÁFICO // 2023",
                 en: "GRAPHIC DESIGN CATEGORY // 2023",
                 cat: "ESPECIALITAT DISSENY GRÀFIC // 2023",
             },

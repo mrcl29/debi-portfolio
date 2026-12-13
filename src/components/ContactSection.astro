@@ -130,10 +130,11 @@ const contactFormConfig = {
                 </button>
 
                 <p
+                    id="contact-status"
                     data-contact-status
                     role="status"
                     aria-live="polite"
-                    class="text-[12px] font-semibold leading-snug text-(--primary) data-[state=error]:text-(--secondary)"
+                    class="text-[12px] font-semibold leading-snug text-(--primary) data-[state=error]:text-[#B31B5B] dark:data-[state=error]:text-(--secondary)"
                 ></p>
             </div>
         </form>
@@ -238,9 +239,10 @@ const contactFormConfig = {
             let isSubmitting = false;
 
             const clearFieldErrors = () => {
-                fields.forEach((field) =>
-                    field.removeAttribute("aria-invalid"),
-                );
+                fields.forEach((field) => {
+                    field.removeAttribute("aria-invalid");
+                    field.removeAttribute("aria-describedby");
+                });
             };
 
             fields.forEach((field) => {
@@ -248,6 +250,7 @@ const contactFormConfig = {
                     "input",
                     () => {
                         field.removeAttribute("aria-invalid");
+                        field.removeAttribute("aria-describedby");
                         if (statusEl?.dataset.state === "error") {
                             setStatus(statusEl, "idle");
                         }
@@ -278,9 +281,15 @@ const contactFormConfig = {
                         (field) => field.value.trim().length === 0,
                     );
                     if (emptyFields.length > 0) {
-                        emptyFields.forEach((field) =>
-                            field.setAttribute("aria-invalid", "true"),
-                        );
+                        emptyFields.forEach((field) => {
+                            field.setAttribute("aria-invalid", "true");
+                            if (statusEl?.id) {
+                                field.setAttribute(
+                                    "aria-describedby",
+                                    statusEl.id,
+                                );
+                            }
+                        });
                         setStatus(statusEl, "error", config.validationRequired);
                         emptyFields[0].focus();
                         return;
@@ -288,6 +297,12 @@ const contactFormConfig = {
 
                     if (!emailInput.validity.valid) {
                         emailInput.setAttribute("aria-invalid", "true");
+                        if (statusEl?.id) {
+                            emailInput.setAttribute(
+                                "aria-describedby",
+                                statusEl.id,
+                            );
+                        }
                         setStatus(statusEl, "error", config.validationEmail);
                         emailInput.focus();
                         return;

@@ -67,6 +67,11 @@ html {
     scrollbar-color: var(--primary) transparent;
 }
 
+:target,
+:focus {
+    scroll-margin-top: 5rem;
+}
+
 @keyframes intro-marquee {
     from {
         transform: translate3d(0, 0, 0);

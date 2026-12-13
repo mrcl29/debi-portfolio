@@ -16,6 +16,13 @@ const t = useTranslations(lang);
 const landingSections = getLandingSections(t);
 ---
 
-<MainLayout title={t.pages.about.title} lang={lang} sections={landingSections}>
+<MainLayout
+    title={t.pages.about.title}
+    seoTitle={t.pages.about.seoTitle}
+    description={t.pages.about.description}
+    lang={lang}
+    sections={landingSections}
+    ogType="profile"
+>
     <AboutSection lang={lang} />
 </MainLayout>

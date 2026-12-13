@@ -8,25 +8,33 @@ const t = useTranslations(lang);
 <div
     id="intro-overlay"
     transition:persist
-    class="fixed inset-0 z-100 bg-(--background) flex items-center justify-center pointer-events-auto"
+    class="fixed inset-0 z-100 bg-(--background) flex items-center justify-center pointer-events-auto cursor-pointer"
     data-phrases={JSON.stringify(t.intro.phrases)}
 >
     <div class="w-250">
-        <h1
+        <p
             id="intro-text"
+            role="status"
+            aria-live="polite"
             class="text-(--secondary) text-3xl md:text-6xl font-bold text-center px-4 opacity-0 transition-opacity duration-500"
         >
             <!-- El texto se inyectará vía JS -->
-        </h1>
+        </p>
     </div>
 </div>
 
 <script is:inline>
-    // Bloqueo inmediato para evitar que se vea la web si la animación debe ejecutarse.
-    // Si ya se ha visto, ocultamos el overlay al instante.
-    if (sessionStorage.getItem("hasSeenIntro")) {
+    // Hide immediately if intro was already seen or user prefers reduced motion
+    if (
+        sessionStorage.getItem("hasSeenIntro") ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
         const overlay = document.getElementById("intro-overlay");
-        if (overlay) overlay.style.display = "none";
+        if (overlay) {
+            overlay.style.display = "none";
+            overlay.style.pointerEvents = "none";
+            overlay.setAttribute("aria-hidden", "true");
+        }
     }
 </script>
 
@@ -40,62 +48,121 @@ const t = useTranslations(lang);
         ) as HTMLElement | null;
         if (!overlay || !textElement) return;
 
-        // Si ya está oculto (por persistencia o script inline), no hacemos nada
-        if (overlay.style.display === "none") return;
+        // If already hidden by persistence, reduced motion, or inline script, do nothing
+        if (overlay.style.display === "none") {
+            overlay.setAttribute("aria-hidden", "true");
+            return;
+        }
 
-        const phrases = JSON.parse(overlay.dataset.phrases || "[]");
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
         const hasSeenIntro = sessionStorage.getItem("hasSeenIntro");
 
-        if (!hasSeenIntro) {
-            // La animación se ejecuta porque overlay es visible por defecto (sin la clase 'hidden')
-            const typeText = async (text: string) => {
-                textElement.textContent = "";
-                textElement.style.opacity = "1";
-
-                for (let i = 0; i < text.length; i++) {
-                    textElement.textContent += text.charAt(i);
-                    await new Promise((r) => setTimeout(r, 50));
-                }
-            };
-
-            const fadeOutText = async () => {
-                textElement.style.opacity = "0";
-                await new Promise((r) => setTimeout(r, 500));
-            };
-
-            const runAnimation = async () => {
-                await new Promise((r) => setTimeout(r, 500));
-
-                if (phrases[0]) {
-                    await typeText(phrases[0]);
-                    await new Promise((r) => setTimeout(r, 600));
-                    await fadeOutText();
-                }
-
-                if (phrases[1]) {
-                    await typeText(phrases[1]);
-                    await new Promise((r) => setTimeout(r, 600));
-                    await fadeOutText();
-                }
-
-                overlay.style.transition = "opacity 1s ease-out";
-                overlay.style.opacity = "0";
-
-                sessionStorage.setItem("hasSeenIntro", "true");
-
-                setTimeout(() => {
-                    overlay.style.display = "none";
-                    overlay.style.pointerEvents = "none";
-                }, 1000);
-            };
-
-            runAnimation();
-        } else {
+        if (hasSeenIntro || prefersReducedMotion) {
             overlay.style.display = "none";
             overlay.style.pointerEvents = "none";
+            overlay.setAttribute("aria-hidden", "true");
+            sessionStorage.setItem("hasSeenIntro", "true");
+            return;
         }
+
+        const phrases = JSON.parse(overlay.dataset.phrases || "[]");
+        const skipController = new AbortController();
+        let skipped = false;
+
+        const dismissOverlay = () => {
+            if (skipped) return;
+            skipped = true;
+            skipController.abort();
+            sessionStorage.setItem("hasSeenIntro", "true");
+            overlay.style.transition = "opacity 0.3s ease-out";
+            overlay.style.opacity = "0";
+            overlay.style.pointerEvents = "none";
+            overlay.setAttribute("aria-hidden", "true");
+            window.setTimeout(() => {
+                overlay.style.display = "none";
+            }, 300);
+        };
+
+        overlay.addEventListener("click", dismissOverlay, {
+            signal: skipController.signal,
+        });
+        document.addEventListener(
+            "keydown",
+            (event) => {
+                if (event.key === "Escape") {
+                    dismissOverlay();
+                }
+            },
+            { signal: skipController.signal },
+        );
+
+        const wait = (ms: number) =>
+            new Promise<void>((resolve) => {
+                if (skipped) {
+                    resolve();
+                    return;
+                }
+                const timer = window.setTimeout(resolve, ms);
+                skipController.signal.addEventListener(
+                    "abort",
+                    () => {
+                        window.clearTimeout(timer);
+                        resolve();
+                    },
+                    { once: true },
+                );
+            });
+
+        const typeText = async (text: string) => {
+            textElement.textContent = "";
+            textElement.style.opacity = "1";
+
+            for (let i = 0; i < text.length; i++) {
+                if (skipped) return;
+                textElement.textContent += text.charAt(i);
+                await wait(50);
+            }
+        };
+
+        const fadeOutText = async () => {
+            if (skipped) return;
+            textElement.style.opacity = "0";
+            await wait(500);
+        };
+
+        const runAnimation = async () => {
+            await wait(500);
+
+            if (!skipped && phrases[0]) {
+                await typeText(phrases[0]);
+                await wait(600);
+                await fadeOutText();
+            }
+
+            if (!skipped && phrases[1]) {
+                await typeText(phrases[1]);
+                await wait(600);
+                await fadeOutText();
+            }
+
+            if (skipped) return;
+            skipController.abort();
+            overlay.style.transition = "opacity 1s ease-out";
+            overlay.style.opacity = "0";
+            overlay.style.pointerEvents = "none";
+            overlay.setAttribute("aria-hidden", "true");
+
+            sessionStorage.setItem("hasSeenIntro", "true");
+
+            window.setTimeout(() => {
+                overlay.style.display = "none";
+            }, 1000);
+        };
+
+        runAnimation();
     };
 
-    // Ejecutar al cargar
     setupIntro();
 </script>

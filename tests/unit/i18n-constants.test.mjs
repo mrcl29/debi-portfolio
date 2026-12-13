@@ -11,7 +11,12 @@ import { processSteps } from "@/constants/process";
 import { projects } from "@/constants/projects";
 import { services } from "@/constants/services";
 import { defaultLang, languages, ui } from "@/i18n/ui";
-import { getLangFromUrl, getLocalizedPath } from "@/i18n/utils";
+import {
+    getHtmlLang,
+    getLangFromUrl,
+    getLocalizedPath,
+    getOgLocale,
+} from "@/i18n/utils";
 
 const LOCALES = Object.keys(languages);
 const repoRoot = path.resolve(
@@ -179,7 +184,7 @@ describe("i18n constants and translations", () => {
     it("translates projects and gallery/detail fields into all supported locales", () => {
         assert.ok(projects.length > 0);
         for (const project of projects) {
-            assertAllLocalesNonEmpty(
+            assertTranslatedFromSpanish(
                 project.imageAlt,
                 `projects.${project.id}.imageAlt`,
             );
@@ -195,34 +200,45 @@ describe("i18n constants and translations", () => {
                 project.description,
                 `projects.${project.id}.description`,
             );
-            assertTranslatedFromSpanish(
-                project.linkLabel,
-                `projects.${project.id}.linkLabel`,
-            );
-            assertTranslatedFromSpanish(
-                project.closeLabel,
-                `projects.${project.id}.closeLabel`,
-            );
 
-            for (const slide of project.gallery) {
+            const hasDetails = project.linkLabel.es.trim().length > 0;
+            if (hasDetails) {
                 assertTranslatedFromSpanish(
-                    slide.alt,
-                    `projects.${project.id}.gallery.${slide.id}.alt`,
+                    project.linkLabel,
+                    `projects.${project.id}.linkLabel`,
+                );
+                assertTranslatedFromSpanish(
+                    project.closeLabel,
+                    `projects.${project.id}.closeLabel`,
+                );
+
+                for (const slide of project.gallery) {
+                    assertTranslatedFromSpanish(
+                        slide.alt,
+                        `projects.${project.id}.gallery.${slide.id}.alt`,
+                    );
+                }
+
+                assertTranslatedFromSpanish(
+                    project.details.intro.paragraph,
+                    `projects.${project.id}.details.intro.paragraph`,
+                );
+                assertTranslatedFromSpanish(
+                    project.details.story.paragraph,
+                    `projects.${project.id}.details.story.paragraph`,
+                );
+                assertTranslatedFromSpanish(
+                    project.details.closingImage.alt,
+                    `projects.${project.id}.details.closingImage.alt`,
                 );
             }
+        }
+    });
 
-            assertTranslatedFromSpanish(
-                project.details.intro.paragraph,
-                `projects.${project.id}.details.intro.paragraph`,
-            );
-            assertTranslatedFromSpanish(
-                project.details.story.paragraph,
-                `projects.${project.id}.details.story.paragraph`,
-            );
-            assertTranslatedFromSpanish(
-                project.details.closingImage.alt,
-                `projects.${project.id}.details.closingImage.alt`,
-            );
+    it("translates intro carousel image alts into all supported locales", () => {
+        assert.ok(introCarouselImages.length > 0);
+        for (const slide of introCarouselImages) {
+            assertTranslatedFromSpanish(slide.alt, `carousel.${slide.id}.alt`);
         }
     });
 
@@ -284,5 +300,11 @@ describe("i18n constants and translations", () => {
         assert.equal(getLocalizedPath("/es/about/", "en"), "/en/about/");
         assert.equal(getLocalizedPath("/es/", "cat"), "/cat/");
         assert.equal(getLocalizedPath("/", "en"), "/en/");
+        assert.equal(getHtmlLang("cat"), "ca");
+        assert.equal(getHtmlLang("es"), "es");
+        assert.equal(getHtmlLang("en"), "en");
+        assert.equal(getOgLocale("cat"), "ca_ES");
+        assert.equal(getOgLocale("es"), "es_ES");
+        assert.equal(getOgLocale("en"), "en_US");
     });
 });

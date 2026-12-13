@@ -13,6 +13,10 @@ import {
     getAspectRatioClass,
     getBuildArchiveBundle,
 } from "@/utils/archivePacker";
+import {
+    getPublicImageDimensions,
+    type PublicImageDimensions,
+} from "@/utils/imageDimensions";
 
 interface Props {
     lang: string;
@@ -29,6 +33,15 @@ const { analysis, layouts: archiveLayouts } =
     getBuildArchiveBundle(archiveItems);
 const defaultLayout = archiveLayouts[ARCHIVE_LAYOUT_ALL_KEY];
 const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
+
+const imageDimensions = new Map<string, PublicImageDimensions>();
+await Promise.all(
+    archiveItems.map(async (item) => {
+        if (typeof item.path !== "string") return;
+        const dims = await getPublicImageDimensions(item.path);
+        if (dims) imageDimensions.set(item.path, dims);
+    }),
+);
 ---
 
 <section
@@ -38,18 +51,19 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
 >
     <header class="w-full flex flex-col gap-4">
         <div class="w-full flex justify-end">
-            <span class="text-[11px] font-semibold leading-none text-(--primary)">
+            <span class="text-[11px] font-semibold leading-none text-black">
                 2019 – {currentYear}
             </span>
         </div>
-        <h2 class="heading-upper text-left text-(--primary) text-[clamp(3rem,12vw,190px)] xl:text-[170px] leading-none">
+        <h2 class="heading-upper text-left text-black text-[clamp(3rem,12vw,190px)] xl:text-[170px] leading-none">
             {currentSection.title}
         </h2>
     </header>
 
     <div
         data-archive-section="filtros-tags"
-        aria-label="Filtros tags"
+        role="group"
+        aria-label={t.a11y.archiveFiltersLabel}
         class="w-full mt-8 flex flex-wrap items-center justify-start gap-x-6 gap-y-2"
     >
         {analysis.filters.map((filter) => {
@@ -59,15 +73,25 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                 <button
                     type="button"
                     data-archive-filter={filter.key}
+                    data-filter-label={getArchiveTagLabel(filter.key, locale)}
+                    data-filter-count={String(filter.count)}
                     data-active={isSelected ? "true" : "false"}
                     aria-pressed={isSelected ? "true" : "false"}
-                    class="cursor-pointer bg-transparent border-0 p-0 text-[11px] font-bold leading-none text-(--primary) underline-offset-4 hover:underline data-[active=true]:underline"
+                    class="cursor-pointer bg-transparent border-0 px-0 py-1.5 -my-1.5 text-[11px] font-bold leading-none text-black underline-offset-4 hover:underline data-[active=true]:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
                 >
                     {getArchiveTagLabel(filter.key, locale)} ({filter.count})
                 </button>
             );
         })}
     </div>
+
+    <p
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+        data-archive-status
+        data-status-template={t.a11y.archiveFilterStatus}
+    ></p>
 
     <div data-archive-stage class="w-full mt-8">
         <div
@@ -79,6 +103,10 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
             {defaultLayout.placements.map((placement) => {
                 const item = itemsById.get(placement.id);
                 if (!item) return null;
+                const dims =
+                    typeof item.path === "string"
+                        ? imageDimensions.get(item.path)
+                        : undefined;
 
                 return (
                     <figure
@@ -100,8 +128,11 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                                 <img
                                     src={item.path}
                                     alt={item.alt[locale]}
+                                    width={dims?.width}
+                                    height={dims?.height}
                                     class="w-full h-full object-cover block"
                                     loading="lazy"
+                                    decoding="async"
                                 />
                             ) : (
                                 <Image
@@ -111,7 +142,7 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                                 />
                             )}
                         </div>
-                        <figcaption class="mt-2 w-full flex items-baseline justify-between gap-3 text-[11px] font-bold leading-tight text-(--primary)">
+                        <figcaption class="mt-2 w-full flex items-baseline justify-between gap-3 text-[11px] font-bold leading-tight text-black">
                             <span
                                 class="text-left truncate"
                                 title={item.alt[locale]}
@@ -175,6 +206,9 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                         "[data-archive-filter]",
                     ),
                 );
+                const statusEl = section.querySelector<HTMLElement>(
+                    "[data-archive-status]",
+                );
                 const figures = Array.from(
                     gallery.querySelectorAll<HTMLElement>(
                         "[data-archive-item]",
@@ -195,6 +229,8 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                         return;
                     }
 
+                    let activeLabel = filterKey;
+                    let activeCount = String(layout.placements.length);
                     filterButtons.forEach((button) => {
                         const isActive =
                             button.dataset.archiveFilter === filterKey;
@@ -203,7 +239,18 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                             "aria-pressed",
                             isActive ? "true" : "false",
                         );
+                        if (isActive) {
+                            activeLabel =
+                                button.dataset.filterLabel || filterKey;
+                            activeCount =
+                                button.dataset.filterCount || activeCount;
+                        }
                     });
+                    if (statusEl?.dataset.statusTemplate) {
+                        statusEl.textContent = statusEl.dataset.statusTemplate
+                            .replace("{count}", activeCount)
+                            .replace("{filter}", activeLabel);
+                    }
 
                     const prefersReducedMotion = window.matchMedia(
                         "(prefers-reduced-motion: reduce)",

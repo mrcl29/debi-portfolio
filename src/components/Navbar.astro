@@ -43,7 +43,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
     class="fixed top-0 left-0 right-0 z-50 translate-y-0 bg-(--background)/90 backdrop-blur-md transition-[translate,transform,background-color] duration-300 ease-out will-change-[translate,transform] motion-reduce:transition-none data-[hidden=true]:-translate-y-full"
 >
     <nav
-        aria-label="Primary"
+        aria-label={t.a11y.primaryNavLabel}
         class="w-full h-16 px-6 md:px-10 flex items-center justify-between gap-4"
     >
         <a
@@ -147,7 +147,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                                         : undefined
                                 }
                                 class:list={[
-                                    "block px-3 py-1.5 text-sm transition-colors hover:text-secondary",
+                                    "block px-3 py-1.5 text-sm transition-colors hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary",
                                     option.code === currentLang
                                         ? "text-secondary font-bold"
                                         : "font-normal text-(--primary)",
@@ -284,7 +284,10 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
             scrollTicking = false;
             const currentY = Math.max(0, window.scrollY);
 
-            if (mobileToggle?.getAttribute("aria-expanded") === "true") {
+            if (
+                mobileToggle?.getAttribute("aria-expanded") === "true" ||
+                siteNavbar?.contains(document.activeElement)
+            ) {
                 setNavbarHidden(false);
                 lastScrollY = currentY;
                 return;
@@ -328,6 +331,12 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
             { signal },
         );
 
+        const langMenuItems = Array.from(
+            langMenu?.querySelectorAll<HTMLAnchorElement>(
+                '[role="menuitem"]',
+            ) ?? [],
+        );
+
         langToggle?.addEventListener(
             "click",
             (event) => {
@@ -336,6 +345,53 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                     langToggle.getAttribute("aria-expanded") === "true";
                 setMobileMenuOpen(false);
                 setLangMenuOpen(!isOpen);
+            },
+            { signal },
+        );
+
+        langToggle?.addEventListener(
+            "keydown",
+            (event) => {
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setMobileMenuOpen(false);
+                    setLangMenuOpen(true);
+                    const targetItem =
+                        event.key === "ArrowUp"
+                            ? langMenuItems[langMenuItems.length - 1]
+                            : langMenuItems[0];
+                    targetItem?.focus();
+                }
+            },
+            { signal },
+        );
+
+        langMenu?.addEventListener(
+            "keydown",
+            (event) => {
+                if (langMenuItems.length === 0) return;
+                const currentIndex = langMenuItems.indexOf(
+                    document.activeElement as HTMLAnchorElement,
+                );
+                if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    const nextIndex = (currentIndex + 1) % langMenuItems.length;
+                    langMenuItems[nextIndex]?.focus();
+                } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    const prevIndex =
+                        (currentIndex - 1 + langMenuItems.length) %
+                        langMenuItems.length;
+                    langMenuItems[prevIndex]?.focus();
+                } else if (event.key === "Home") {
+                    event.preventDefault();
+                    langMenuItems[0]?.focus();
+                } else if (event.key === "End") {
+                    event.preventDefault();
+                    langMenuItems[langMenuItems.length - 1]?.focus();
+                } else if (event.key === "Tab") {
+                    setLangMenuOpen(false);
+                }
             },
             { signal },
         );
@@ -383,8 +439,17 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
             "keydown",
             (event) => {
                 if (event.key === "Escape") {
+                    const langWasOpen =
+                        langToggle?.getAttribute("aria-expanded") === "true";
+                    const mobileWasOpen =
+                        mobileToggle?.getAttribute("aria-expanded") === "true";
                     setLangMenuOpen(false);
                     setMobileMenuOpen(false);
+                    if (langWasOpen) {
+                        langToggle?.focus();
+                    } else if (mobileWasOpen) {
+                        mobileToggle?.focus();
+                    }
                 }
             },
             { signal },

@@ -23,7 +23,13 @@ const t = useTranslations(lang);
 const landingSections = getLandingSections(t);
 ---
 
-<MainLayout title={t.pages.index.title} lang={lang} sections={landingSections}>
+<MainLayout
+    title={t.pages.index.title}
+    seoTitle={t.pages.index.seoTitle}
+    description={t.pages.index.description}
+    lang={lang}
+    sections={landingSections}
+>
     <LandingIntro lang={lang} />
     <div class="mt-16 md:mt-24 flex flex-col gap-20 md:gap-32">
         {landingSections.map((section) =>
