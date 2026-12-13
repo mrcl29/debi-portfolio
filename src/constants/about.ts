@@ -94,9 +94,9 @@ export const aboutContent: AboutPageContent = {
             cat: "Hola!",
         },
         description: {
-            es: "Soy Debora Milenova, diseñadora gráfica y directora de arte.\nTrabajo entre identidad visual, diseño editorial y dirección creativa para construir proyectos con criterio, claridad conceptual y sensibilidad estética.",
-            en: "I am Debora Milenova, a graphic designer and art director.\nI work across visual identity, editorial design, and creative direction to craft projects with clarity, purpose, and aesthetic sensitivity.",
-            cat: "Sóc Debora Milenova, dissenyadora gràfica i directora d'art.\nTreballo entre identitat visual, disseny editorial i direcció creativa per construir projectes amb criteri, claredat conceptual i sensibilitat estètica.",
+            es: "Soy una diseñadora gráfica inquieta, creativa y con una curiosidad constante por descubrir, aprender y explorar nuevas posibilidades. Afronto cada proyecto como una oportunidad para crecer y aportar una mirada diferente. Disfruto construyendo conceptos sólidos, encontrando el equilibrio entre la estrategia y la creatividad, y dando forma a experiencias visuales que transmitan personalidad y significado.",
+            en: "Soy una diseñadora gráfica inquieta, creativa y con una curiosidad constante por descubrir, aprender y explorar nuevas posibilidades. Afronto cada proyecto como una oportunidad para crecer y aportar una mirada diferente. Disfruto construyendo conceptos sólidos, encontrando el equilibrio entre la estrategia y la creatividad, y dando forma a experiencias visuales que transmitan personalidad y significado.",
+            cat: "Soy una diseñadora gráfica inquieta, creativa y con una curiosidad constante por descubrir, aprender y explorar nuevas posibilidades. Afronto cada proyecto como una oportunidad para crecer y aportar una mirada diferente. Disfruto construyendo conceptos sólidos, encontrando el equilibrio entre la estrategia y la creatividad, y dando forma a experiencias visuales que transmitan personalidad y significado.",
         },
     },
     sectionTitles: {
@@ -130,50 +130,56 @@ export const aboutContent: AboutPageContent = {
         {
             id: "exp-1",
             title: {
-                es: "Directora de Arte Freelance",
-                en: "Freelance Art Director",
-                cat: "Directora d'Art Freelance",
+                es: "Diseñadora Gráfica Corporativa",
+                en: "Diseñadora Gráfica Corporativa",
+                cat: "Diseñadora Gráfica Corporativa",
             },
-            startYear: "2023",
+            startYear: "2025",
             endYear: {
                 es: "Actualidad",
                 en: "Present",
                 cat: "Actualitat",
             },
             description: {
-                es: "Desarrollo de identidades visuales, dirección creativa para eventos culturales y diseño editorial para estudios, instituciones y marcas independientes.",
-                en: "Development of visual identities, creative direction for cultural events, and editorial design for studios, institutions, and independent brands.",
-                cat: "Desenvolupament d'identitats visuals, direcció creativa per a esdeveniments culturals i disseny editorial per a estudis, institucions i marques independents.",
+                es: `- Diseñadora gráfica en el departamento de Comunicación y Marketing.
+                - Miembro del equipo de preimpresión de Esment Impremta.
+                - Gestión transversal entre ambos departamentos.
+                - Dirección creativa, diseño y producción gráfica de eventos corporativos.
+                - Desarrollo de materiales de comunicación online y offline.
+                - Diseño, preparación y revisión de archivos, formatos y perfiles de color, para posteriormente pasarlos a impresión y manipulado.`,
+                en: `- Diseñadora gráfica en el departamento de Comunicación y Marketing.
+                - Miembro del equipo de preimpresión de Esment Impremta.
+                - Gestión transversal entre ambos departamentos.
+                - Dirección creativa, diseño y producción gráfica de eventos corporativos.
+                - Desarrollo de materiales de comunicación online y offline.
+                - Diseño, preparación y revisión de archivos, formatos y perfiles de color, para posteriormente pasarlos a impresión y manipulado.`,
+                cat: `- Diseñadora gráfica en el departamento de Comunicación y Marketing.
+                - Miembro del equipo de preimpresión de Esment Impremta.
+                - Gestión transversal entre ambos departamentos.
+                - Dirección creativa, diseño y producción gráfica de eventos corporativos.
+                - Desarrollo de materiales de comunicación online y offline.
+                - Diseño, preparación y revisión de archivos, formatos y perfiles de color, para posteriormente pasarlos a impresión y manipulado.`,
             },
         },
         {
             id: "exp-2",
             title: {
-                es: "Diseñadora Gráfica — Estudio Editorial",
-                en: "Graphic Designer — Editorial Studio",
-                cat: "Dissenyadora Gràfica — Estudi Editorial",
+                es: "Diseñadora Gráfica · GOB (Grup Balear d'Ornitologia i Defensa de la Naturalesa)",
+                en: "Diseñadora Gráfica · GOB (Grup Balear d'Ornitologia i Defensa de la Naturalesa)",
+                cat: "Diseñadora Gráfica · GOB (Grup Balear d'Ornitologia i Defensa de la Naturalesa)",
             },
-            startYear: "2021",
+            startYear: "2023",
             endYear: "2023",
             description: {
-                es: "Maquetación de publicaciones impresas, sistemas tipográficos, catálogos expositivos y supervisión de producción gráfica.",
-                en: "Layout of print publications, typographic systems, exhibition catalogs, and print production supervision.",
-                cat: "Maquetació de publicacions impreses, sistemes tipogràfics, catàlegs expositius i supervisió de producció gràfica.",
-            },
-        },
-        {
-            id: "exp-3",
-            title: {
-                es: "Diseñadora Junior — Agencia Creativa",
-                en: "Junior Designer — Creative Agency",
-                cat: "Dissenyadora Júnior — Agència Creativa",
-            },
-            startYear: "2019",
-            endYear: "2021",
-            description: {
-                es: "Apoyo en campañas de comunicación visual, diseño de piezas digitales, adaptaciones de identidad y preparación de artes finales.",
-                en: "Support in visual communication campaigns, digital asset design, identity adaptations, and artwork preparation.",
-                cat: "Suport en campanyes de comunicació visual, disseny de peces digitals, adaptacions d'identitat i preparació d'arts finals.",
+                es: `- Diseño de piezas gráficas digitales para redes sociales y plataformas digitales.
+                - Creación del logotipo conmemorativo del 50 aniversario de la organización.
+                - Desarrollo de aplicaciones visuales para campañas de comunicación.`,
+                en: `- Diseño de piezas gráficas digitales para redes sociales y plataformas digitales.
+                - Creación del logotipo conmemorativo del 50 aniversario de la organización.
+                - Desarrollo de aplicaciones visuales para campañas de comunicación.`,
+                cat: `- Diseño de piezas gráficas digitales para redes sociales y plataformas digitales.
+                - Creación del logotipo conmemorativo del 50 aniversario de la organización.
+                - Desarrollo de aplicaciones visuales para campañas de comunicación.`,
             },
         },
     ],
@@ -181,80 +187,60 @@ export const aboutContent: AboutPageContent = {
         {
             id: "skill-1",
             area: {
-                es: "Diseño Gráfico y Editorial",
-                en: "Graphic & Editorial Design",
-                cat: "Disseny Gràfic i Editorial",
+                es: "Software",
+                en: "Software",
+                cat: "Software",
             },
             items: [
                 {
-                    es: "Identidad visual y sistemas de marca",
-                    en: "Visual identity and brand systems",
-                    cat: "Identitat visual i sistemes de marca",
+                    es: "Adobe InDesign",
+                    en: "Adobe InDesign",
+                    cat: "Adobe InDesign",
                 },
                 {
-                    es: "Diseño editorial, retículas y maquetación",
-                    en: "Editorial design, grids, and layout",
-                    cat: "Disseny editorial, retícules i maquetació",
+                    es: "Adobe Photoshop",
+                    en: "Adobe Photoshop",
+                    cat: "Adobe Photoshop",
                 },
                 {
-                    es: "Tipografía y jerarquía visual",
-                    en: "Typography and visual hierarchy",
-                    cat: "Tipografia i jerarquia visual",
+                    es: "Adobe Illustrator",
+                    en: "Adobe Illustrator",
+                    cat: "Adobe Illustrator",
                 },
                 {
-                    es: "Preimpresión y acabados de producción",
-                    en: "Prepress and print production finishes",
-                    cat: "Preimpressió i acabats de producció",
+                    es: "Adobe Lightroom",
+                    en: "Adobe Lightroom",
+                    cat: "Adobe Lightroom",
+                },
+                {
+                    es: "Adobe Premiere Pro",
+                    en: "Adobe Premiere Pro",
+                    cat: "Adobe Premiere Pro",
                 },
             ],
         },
         {
             id: "skill-2",
             area: {
-                es: "Dirección de Arte y Estrategia",
-                en: "Art Direction & Strategy",
-                cat: "Direcció d'Art i Estratègia",
+                es: "Otras Herramientas",
+                en: "Otras Herramientas",
+                cat: "Otras Herramientas",
             },
             items: [
                 {
-                    es: "Conceptualización y narrativa de marca",
-                    en: "Brand conceptualization and storytelling",
-                    cat: "Conceptualització i narrativa de marca",
+                    es: "Figma",
+                    en: "Figma",
+                    cat: "Figma",
                 },
                 {
-                    es: "Dirección de sesiones fotográficas",
-                    en: "Photo shoot direction",
-                    cat: "Direcció de sessions fotogràfiques",
+                    es: "Sketchup",
+                    en: "Sketchup",
+                    cat: "Sketchup",
                 },
                 {
-                    es: "Señalética e identidad espacial para eventos",
-                    en: "Wayfinding and spatial identity for events",
-                    cat: "Senyalètica i identitat espacial per a esdeveniments",
-                },
-            ],
-        },
-        {
-            id: "skill-3",
-            area: {
-                es: "Herramientas",
-                en: "Tools",
-                cat: "Eines",
-            },
-            items: [
-                {
-                    es: "Adobe InDesign, Illustrator y Photoshop",
-                    en: "Adobe InDesign, Illustrator, and Photoshop",
-                    cat: "Adobe InDesign, Illustrator i Photoshop",
-                },
-                {
-                    es: "Figma para sistemas digitales y prototipado",
-                    en: "Figma for digital systems and prototyping",
-                    cat: "Figma per a sistemes digitals i prototipatge",
-                },
-                {
-                    es: "After Effects y bases de motion gráfico",
-                    en: "After Effects and motion design fundamentals",
-                    cat: "After Effects i bases de motion gràfic",
+                    es: "Adobe Dimension",
+                    en: "Adobe Dimension",
+                    cat: "Adobe Dimension",
                 },
             ],
         },
@@ -263,17 +249,17 @@ export const aboutContent: AboutPageContent = {
         {
             id: "edu-1",
             name: {
-                es: "Máster en Dirección de Arte y Diseño Editorial",
-                en: "Master's in Art Direction & Editorial Design",
-                cat: "Màster en Direcció d'Art i Disseny Editorial",
+                es: "Máster en Dirección de Arte y Creatividad Audiovisual",
+                en: "Máster en Dirección de Arte y Creatividad Audiovisual",
+                cat: "Máster en Dirección de Arte y Creatividad Audiovisual",
             },
             institution: {
-                es: "Escola d'Art i Disseny",
-                en: "School of Art and Design",
-                cat: "Escola d'Art i Disseny",
+                es: "SHIFTA by ELISAVA · Barcelona",
+                en: "SHIFTA by ELISAVA · Barcelona",
+                cat: "SHIFTA by ELISAVA · Barcelona",
             },
-            startYear: "2022",
-            endYear: "2023",
+            startYear: "2025",
+            endYear: "2026",
         },
         {
             id: "edu-2",
@@ -283,77 +269,49 @@ export const aboutContent: AboutPageContent = {
                 cat: "Grau en Disseny Gràfic",
             },
             institution: {
-                es: "Universitat de les Illes Balears",
-                en: "University of the Balearic Islands",
-                cat: "Universitat de les Illes Balears",
-            },
-            startYear: "2018",
-            endYear: "2022",
-        },
-        {
-            id: "edu-3",
-            name: {
-                es: "Especialización en Tipografía Contemporánea",
-                en: "Specialization in Contemporary Typography",
-                cat: "Especialització en Tipografia Contemporània",
-            },
-            institution: {
-                es: "Workshop Intensivo",
-                en: "Intensive Workshop",
-                cat: "Workshop Intensiu",
+                es: "EASDIB · Palma ",
+                en: "EASDIB · Palma ",
+                cat: "EASDIB · Palma ",
             },
             startYear: "2021",
-            endYear: "2021",
+            endYear: "2025",
         },
     ],
     awardsAndPublications: [
         {
             id: "award-1",
             title: {
-                es: "Selección Art Jove — Diseño Gráfico",
-                en: "Art Jove Selection — Graphic Design",
-                cat: "Selecció Art Jove — Disseny Gràfic",
+                es: "Finalista · Art Jove 2024",
+                en: "Finalista · Art Jove 2024",
+                cat: "Finalista · Art Jove 2024",
             },
             subtitle: {
-                es: "Institut Balear de la Joventut",
-                en: "Balearic Youth Institute",
-                cat: "Institut Balear de la Joventut",
+                es: "ESPECIALIDAD DISEÑO GÁFICO // 2023",
+                en: "ESPECIALIDAD DISEÑO GÁFICO // 2023",
+                cat: "ESPECIALIDAD DISEÑO GÁFICO // 2023",
             },
             description: {
-                es: "Proyecto seleccionado dentro del certamen joven de creación visual contemporánea y expuesto en muestra colectiva.",
-                en: "Project selected in the regional contemporary visual creation competition and exhibited in a group show.",
-                cat: "Projecte seleccionat dins el certamen jove de creació visual contemporània i exposat en mostra col·lectiva.",
+                es: "Seleccionada como finalista del certamen. Desarrollo de la propuesta de identidad gráfica para la edición siguiente.",
+                en: "Seleccionada como finalista del certamen. Desarrollo de la propuesta de identidad gráfica para la edición siguiente.",
+                cat: "Seleccionada como finalista del certamen. Desarrollo de la propuesta de identidad gráfica para la edición siguiente.",
             },
         },
         {
             id: "award-2",
             title: {
-                es: "Publicación en Anuario de Diseño",
-                en: "Design Yearbook Feature",
-                cat: "Publicació a l'Anuari de Disseny",
+                es: "Ilustradora · Toponímia de sa Bastida i la seva contrada",
+                en: "Ilustradora · Toponímia de sa Bastida i la seva contrada",
+                cat: "Ilustradora · Toponímia de sa Bastida i la seva contrada",
             },
             subtitle: {
-                es: "Categoría Identidad y Editorial",
-                en: "Identity & Editorial Category",
-                cat: "Categoria Identitat i Editorial",
+                es: "2023",
+                en: "2023",
+                cat: "2023",
             },
             description: {
-                es: "Reseña dedicada a la pieza editorial The Pyrenees Issue por su tratamiento tipográfico y ritmo visual.",
-                en: "Feature dedicated to The Pyrenees Issue editorial piece for its typographic treatment and visual rhythm.",
-                cat: "Ressenya dedicada a la peça editorial The Pyrenees Issue pel seu tractament tipogràfic i ritme visual.",
-            },
-        },
-        {
-            id: "award-3",
-            title: {
-                es: "Mención Especial — Packaging Sostenible",
-                en: "Special Mention — Sustainable Packaging",
-                cat: "Menció Especial — Packaging Sostenible",
-            },
-            description: {
-                es: "Reconocimiento a la optimización de materiales y claridad comunicativa en envases de tirada reducida.",
-                en: "Recognition for material optimization and communicative clarity in small-batch packaging.",
-                cat: "Reconeixement a l'optimització de materials i claredat comunicativa en envasos de tiratge reduït.",
+                es: "Realización de ilustraciones de paisajes y lugares representativos para la publicación.",
+                en: "Realización de ilustraciones de paisajes y lugares representativos para la publicación.",
+                cat: "Realización de ilustraciones de paisajes y lugares representativos para la publicación.",
             },
         },
     ],
@@ -361,9 +319,9 @@ export const aboutContent: AboutPageContent = {
         {
             id: "other-1",
             area: {
-                es: "Publicaciones e Investigación",
-                en: "Publications & Research",
-                cat: "Publicacions i Recerca",
+                es: "Behance",
+                en: "Behance",
+                cat: "Behance",
             },
             projects: [
                 {
@@ -381,34 +339,6 @@ export const aboutContent: AboutPageContent = {
                         es: "Cuaderno de retículas experimentales",
                         en: "Experimental Grid Notebook",
                         cat: "Quadern de retícules experimentals",
-                    },
-                    href: "https://www.instagram.com/",
-                },
-            ],
-        },
-        {
-            id: "other-2",
-            area: {
-                es: "Colaboraciones Culturales",
-                en: "Cultural Collaborations",
-                cat: "Col·laboracions Culturals",
-            },
-            projects: [
-                {
-                    id: "op-3",
-                    title: {
-                        es: "Ciclo de cine independiente",
-                        en: "Independent Film Series",
-                        cat: "Cicle de cinema independent",
-                    },
-                    href: "https://www.behance.net/",
-                },
-                {
-                    id: "op-4",
-                    title: {
-                        es: "Fanzine colectivo de fotografía analógica",
-                        en: "Collective Analog Photography Zine",
-                        cat: "Fanzine col·lectiu de fotografia analògica",
                     },
                     href: "https://www.instagram.com/",
                 },

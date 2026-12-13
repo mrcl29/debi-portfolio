@@ -1,10 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import {
-    aboutContent,
-    resolveLocalizedText,
-    type LocaleKey,
-} from "@/constants/about";
+import { aboutContent, resolveLocalizedText, type LocaleKey } from "@/constants/about";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 
@@ -18,202 +14,162 @@ const t = useTranslations(lang);
 
 const sectionTitleClass =
     "heading-upper text-(--primary) text-[clamp(2.25rem,5vw,80px)] leading-[0.98] tracking-tight wrap-break-word";
-const mediumHeadingClass =
-    "font-medium text-[clamp(1.25rem,2.2vw,30px)] leading-[1.2] text-(--primary)";
-const bodyTextClass =
-    "font-normal text-[15px] leading-relaxed text-(--primary) whitespace-pre-line";
+const mediumHeadingClass = "font-medium text-[clamp(1.25rem,2.2vw,30px)] leading-[1.2] text-(--primary)";
+const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) whitespace-pre-line";
 ---
 
 <section class="w-full overflow-x-clip px-[5%] py-[2dvh] md:py-[2dvh]">
-    <div
-        class="w-full grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 xl:gap-20 items-start"
-    >
+    <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 xl:gap-20 items-start">
         <!-- Left column -->
         <div class="w-full min-w-0 flex flex-col gap-14 md:gap-20">
             <figure class="w-full aspect-square overflow-hidden bg-black">
-                {
-                    typeof aboutContent.photo.src === "string" ? (
-                        <img
-                            src={aboutContent.photo.src}
-                            alt={aboutContent.photo.alt[locale]}
-                            loading="eager"
-                            decoding="async"
-                            class="h-full w-full object-cover block"
-                        />
-                    ) : aboutContent.photo.src ? (
-                        <Image
-                            src={aboutContent.photo.src}
-                            alt={aboutContent.photo.alt[locale]}
-                            class="h-full w-full object-cover block"
-                        />
-                    ) : (
-                        <div
-                            class="h-full w-full bg-black"
-                            role="img"
-                            aria-label={aboutContent.photo.alt[locale]}
-                        />
-                    )
-                }
+                {typeof aboutContent.photo.src === "string" ? (
+                    <img
+                        src={aboutContent.photo.src}
+                        alt={aboutContent.photo.alt[locale]}
+                        loading="eager"
+                        decoding="async"
+                        class="h-full w-full object-cover block"
+                    />
+                ) : aboutContent.photo.src ? (
+                    <Image
+                        src={aboutContent.photo.src}
+                        alt={aboutContent.photo.alt[locale]}
+                        class="h-full w-full object-cover block"
+                    />
+                ) : (
+                    <div
+                        class="h-full w-full bg-black"
+                        role="img"
+                        aria-label={aboutContent.photo.alt[locale]}
+                    />
+                )}
             </figure>
 
-            <section
-                aria-labelledby="about-experience-heading"
-                class="flex flex-col gap-8"
-            >
+            <section aria-labelledby="about-experience-heading" class="flex flex-col gap-8">
                 <h2 id="about-experience-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.experience[locale]}
                 </h2>
 
                 <ul class="flex flex-col gap-8">
-                    {
-                        aboutContent.experiences.map((exp) => (
-                            <li class="flex flex-col gap-2">
-                                <h3 class={mediumHeadingClass}>
-                                    {exp.title[locale]} {exp.startYear} -{" "}
-                                    {resolveLocalizedText(exp.endYear, locale)}
-                                </h3>
-                                <p class={bodyTextClass}>{exp.description[locale].trim()}</p>
-                            </li>
-                        ))
-                    }
+                    {aboutContent.experiences.map((exp) => (
+                        <li class="flex flex-col gap-2">
+                            <h3 class={mediumHeadingClass}>
+                                {exp.title[locale]} <br /> {exp.startYear} -{" "}
+                                {resolveLocalizedText(exp.endYear, locale)}
+                            </h3>
+                            <p class={bodyTextClass}>{exp.description[locale].trim()}</p>
+                        </li>
+                    ))}
                 </ul>
             </section>
 
-            <section
-                aria-labelledby="about-skills-heading"
-                class="flex flex-col gap-8"
-            >
+            <section aria-labelledby="about-skills-heading" class="flex flex-col gap-8">
                 <h2 id="about-skills-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.skills[locale]}
                 </h2>
 
                 <div class="flex flex-col gap-8">
-                    {
-                        aboutContent.skillGroups.map((group) => (
-                            <div class="flex flex-col gap-3">
-                                <h3 class={mediumHeadingClass}>
-                                    {group.area[locale]}
-                                </h3>
-                                <ul class="list-disc pl-5 flex flex-col gap-1.5 font-normal text-[15px] leading-relaxed text-(--primary)">
-                                    {group.items.map((item) => (
-                                        <li>{item[locale]}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))
-                    }
+                    {aboutContent.skillGroups.map((group) => (
+                        <div class="flex flex-col gap-3">
+                            <h3 class={mediumHeadingClass}>{group.area[locale]}</h3>
+                            <ul class="list-disc pl-5 flex flex-col gap-1.5 font-normal text-[15px] leading-relaxed text-(--primary)">
+                                {group.items.map((item) => (
+                                    <li>{item[locale]}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
             </section>
         </div>
 
         <!-- Right column -->
         <div class="w-full min-w-0 flex flex-col gap-14 md:gap-20">
-            <section
-                aria-labelledby="about-intro-heading"
-                class="flex flex-col gap-6 md:gap-8"
-            >
+            <section aria-labelledby="about-intro-heading" class="flex flex-col gap-6 md:gap-8">
                 <h1
                     id="about-intro-heading"
                     class="font-extrabold text-(--secondary) text-[clamp(3.75rem,11vw,190px)] leading-[0.92] tracking-[-0.03em]"
                 >
                     {aboutContent.intro.greeting[locale]}
                 </h1>
-                <p class="font-medium text-[clamp(1.25rem,2.2vw,22px)] leading-[1.3] text-(--primary) whitespace-pre-line">{aboutContent.intro.description[locale].trim()}</p>
+                <p class="font-medium text-[clamp(1.25rem,2.2vw,22px)] leading-[1.3] text-(--primary) whitespace-pre-line">
+                    {aboutContent.intro.description[locale].trim()}
+                </p>
             </section>
 
-            <section
-                aria-labelledby="about-education-heading"
-                class="flex flex-col gap-8"
-            >
+            <section aria-labelledby="about-education-heading" class="flex flex-col gap-8">
                 <h2 id="about-education-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.education[locale]}
                 </h2>
 
                 <ul class="flex flex-col gap-8">
-                    {
-                        aboutContent.education.map((edu) => (
-                            <li class="flex flex-col gap-1 font-medium text-[clamp(1.25rem,2.2vw,30px)] leading-tight text-(--primary)">
-                                <h3>{edu.name[locale]}</h3>
-                                <p class="text-[15px]">{edu.institution[locale]}</p>
-                                <p class="text-[18px]">
-                                    {edu.startYear} -{" "}
-                                    {resolveLocalizedText(edu.endYear, locale)}
-                                </p>
-                            </li>
-                        ))
-                    }
+                    {aboutContent.education.map((edu) => (
+                        <li class="flex flex-col gap-1 font-medium text-[clamp(1.25rem,2.2vw,30px)] leading-tight text-(--primary)">
+                            <h3>{edu.name[locale]}</h3>
+                            <p class="text-[15px]">{edu.institution[locale]}</p>
+                            <p class="text-[18px]">
+                                {edu.startYear} - {resolveLocalizedText(edu.endYear, locale)}
+                            </p>
+                        </li>
+                    ))}
                 </ul>
             </section>
 
-            <section
-                aria-labelledby="about-awards-heading"
-                class="flex flex-col gap-8"
-            >
+            <section aria-labelledby="about-awards-heading" class="flex flex-col gap-8">
                 <h2 id="about-awards-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.awards[locale]}
                 </h2>
 
                 <ul class="flex flex-col gap-8">
-                    {
-                        aboutContent.awardsAndPublications.map((award) => (
-                            <li class="flex flex-col gap-2">
-                                <h3 class="font-normal text-[clamp(1.25rem,2.2vw,30px)] leading-[1.2] text-(--primary)">
-                                    {award.title[locale]}
-                                </h3>
-                                {award.subtitle?.[locale] && (
-                                    <p class="font-normal text-[clamp(1.0625rem,1.5vw,20px)] leading-[1.3] text-(--primary)">
-                                        {award.subtitle[locale]}
-                                    </p>
-                                )}
-                                <p class={bodyTextClass}>{award.description[locale].trim()}</p>
-                            </li>
-                        ))
-                    }
+                    {aboutContent.awardsAndPublications.map((award) => (
+                        <li class="flex flex-col gap-2">
+                            <h3 class="font-normal text-[clamp(1.25rem,2.2vw,30px)] leading-[1.2] text-(--primary)">
+                                {award.title[locale]}
+                            </h3>
+                            {award.subtitle?.[locale] && (
+                                <p class="font-normal text-[clamp(1.0625rem,1.5vw,20px)] leading-[1.3] text-(--primary)">
+                                    {award.subtitle[locale]}
+                                </p>
+                            )}
+                            <p class={bodyTextClass}>{award.description[locale].trim()}</p>
+                        </li>
+                    ))}
                 </ul>
             </section>
 
-            <section
-                aria-labelledby="about-other-projects-heading"
-                class="flex flex-col gap-8"
-            >
+            <section aria-labelledby="about-other-projects-heading" class="flex flex-col gap-8">
                 <h2 id="about-other-projects-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.otherProjects[locale]}
                 </h2>
 
                 <div class="flex flex-col gap-8">
-                    {
-                        aboutContent.otherProjectGroups.map((group) => (
-                            <div class="flex flex-col gap-3">
-                                <h3 class={mediumHeadingClass}>
-                                    {group.area[locale]}
-                                </h3>
-                                <ul class="flex flex-col gap-2.5">
-                                    {group.projects.map((item) => (
-                                        <li>
-                                            <a
-                                                href={item.href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                class="group inline-flex items-baseline gap-2 text-[15px] font-normal leading-relaxed text-(--primary) underline decoration-(--primary)/40 underline-offset-4 transition-colors hover:text-(--secondary) hover:decoration-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--secondary)"
+                    {aboutContent.otherProjectGroups.map((group) => (
+                        <div class="flex flex-col gap-3">
+                            <h3 class={mediumHeadingClass}>{group.area[locale]}</h3>
+                            <ul class="flex flex-col gap-2.5">
+                                {group.projects.map((item) => (
+                                    <li>
+                                        <a
+                                            href={item.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="group inline-flex items-baseline gap-2 text-[15px] font-normal leading-relaxed text-(--primary) underline decoration-(--primary)/40 underline-offset-4 transition-colors hover:text-(--secondary) hover:decoration-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--secondary)"
+                                        >
+                                            <span>{item.title[locale]}</span>
+                                            <span
+                                                aria-hidden="true"
+                                                class="text-[13px] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                                             >
-                                                <span>{item.title[locale]}</span>
-                                                <span
-                                                    aria-hidden="true"
-                                                    class="text-[13px] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                                >
-                                                    ↗
-                                                </span>
-                                                <span class="sr-only">
-                                                    {" "}
-                                                    ({t.contact.opensInNewWindow})
-                                                </span>
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))
-                    }
+                                                ↗
+                                            </span>
+                                            <span class="sr-only"> ({t.contact.opensInNewWindow})</span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
             </section>
 
