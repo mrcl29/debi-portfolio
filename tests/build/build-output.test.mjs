@@ -128,7 +128,22 @@ describe("built static site smoke tests", () => {
         const sitemap = readDistFile("sitemap.xml");
         assert.ok(sitemap.includes('hreflang="ca"'));
         assert.ok(sitemap.includes('hreflang="x-default"'));
-        assert.ok(sitemap.includes("https://bydebora.es/"));
+
+        const locUrls = Array.from(
+            sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),
+            (match) => match[1],
+        );
+        assert.ok(locUrls.length > 0, "sitemap.xml should contain at least one <loc> URL");
+        assert.ok(
+            locUrls.some((url) => url === "https://bydebora.es/"),
+            "sitemap.xml should contain the canonical root URL",
+        );
+        for (const locUrl of locUrls) {
+            const parsed = new URL(locUrl);
+            assert.equal(parsed.protocol, "https:");
+            assert.equal(parsed.hostname, "bydebora.es");
+        }
+
         for (const lang of LOCALES) {
             assert.ok(
                 sitemap.includes(`<loc>https://bydebora.es/${lang}/</loc>`),
