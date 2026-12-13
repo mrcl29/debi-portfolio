@@ -3,103 +3,107 @@
 
 /* Inter (Variable) */
 @font-face {
-  font-family: 'Inter';
-  src: url('../assets/font/Inter-VariableFont_opsz,wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
+    font-family: "Inter";
+    src: url("../assets/font/Inter-VariableFont_opsz,wght.ttf")
+        format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
 }
 @font-face {
-  font-family: 'Inter';
-  src: url('../assets/font/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
+    font-family: "Inter";
+    src: url("../assets/font/Inter-Italic-VariableFont_opsz,wght.ttf")
+        format("truetype");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
 }
 
- @theme {
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --color-background: var(--background);
-  --font-sans: 'Inter', sans-serif;
-  --font-ink: 'Inter', sans-serif;
-  --font-plain: 'Inter', sans-serif;
+@theme {
+    --color-primary: var(--primary);
+    --color-secondary: var(--secondary);
+    --color-background: var(--background);
+    --font-sans: "Inter", sans-serif;
+    --font-ink: "Inter", sans-serif;
+    --font-plain: "Inter", sans-serif;
 }
 
 :root {
-  --primary: #000000;
-  --secondary: #FF78AE;
-  --background: #F6EFEF;
+    --primary: #000000;
+    --secondary: #ff78ae;
+    --background: #f6efef;
 }
 
 /* Modo oscuro activado por clase .dark en el elemento html */
 .dark {
-  --primary: #FFFFFF;
-  --background: #000000;
+    --primary: #ffffff;
+    --background: #000000;
 }
 
 @utility heading-upper {
-  font-family: var(--font-ink);
-  font-weight: 800;
-  text-transform: uppercase;
+    font-family: var(--font-ink);
+    font-weight: 800;
+    text-transform: uppercase;
 }
 
 html,
 body {
-  margin: 0;
-  width: 100%;
-  font-family: var(--font-sans);
-  font-optical-sizing: auto;
-  font-weight: 500;
-  background-color: var(--background);
-  color: var(--primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+    margin: 0;
+    width: 100%;
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    background-color: var(--background);
+    color: var(--primary);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
 }
 
 html {
-  height: 100%;
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary) transparent;
+    height: 100%;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) transparent;
 }
 
 @keyframes intro-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
 }
 
 .intro-marquee-track {
-  animation: intro-marquee 35s linear infinite;
-  will-change: transform;
+    animation: intro-marquee 35s linear infinite;
+    will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+    html {
+        scroll-behavior: auto;
+    }
 
-  .intro-marquee-track {
-    animation: none;
-  }
+    .intro-marquee-track {
+        animation: none;
+    }
 }
 
 body {
-  min-height: 100%;
+    min-height: 100%;
 }
 
 html::-webkit-scrollbar {
-  width: 6px;
+    width: 6px;
 }
 
 html::-webkit-scrollbar-track {
-  background: transparent;
+    background: transparent;
 }
 
 html::-webkit-scrollbar-thumb {
-  background-color: var(--primary);
-  border-radius: 10px;
+    background-color: var(--primary);
+    border-radius: 10px;
 }

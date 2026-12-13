@@ -75,8 +75,8 @@ export const archiveItems: ArchiveItem[] = [
         tag: "branding",
         alt: {
             es: "RRSS - Esment Escola",
-            en: "RRSS - Esment Escola",
-            cat: "RRSS - Esment Escola",
+            en: "Social Media - Esment Escola",
+            cat: "XXSS - Esment Escola",
         },
         type: {
             es: "Branding",
@@ -111,8 +111,8 @@ export const archiveItems: ArchiveItem[] = [
         tag: "branding",
         alt: {
             es: "Diseño APP - Método 6",
-            en: "Diseño APP - Método 6",
-            cat: "Diseño APP - Método 6",
+            en: "App Design - Método 6",
+            cat: "Disseny APP - Método 6",
         },
         type: {
             es: "Branding",
@@ -165,12 +165,12 @@ export const archiveItems: ArchiveItem[] = [
         tag: "branding",
         alt: {
             es: "ITALIA",
-            en: "ITALIA",
-            cat: "ITALIA",
+            en: "ITALY",
+            cat: "ITÀLIA",
         },
         type: {
             es: "AGPHA - B&N",
-            en: "AGPHA - B&N",
+            en: "AGPHA - B&W",
             cat: "AGPHA - B&N",
         },
         year: "",
@@ -183,8 +183,8 @@ export const archiveItems: ArchiveItem[] = [
         tag: "branding",
         alt: {
             es: "Bolsa de tela - Esment Escola Professional",
-            en: "Bolsa de tela - Esment Escola Professional",
-            cat: "Bolsa de tela - Esment Escola Professional",
+            en: "Tote bag - Esment Escola Professional",
+            cat: "Bossa de tela - Esment Escola Professional",
         },
         type: {
             es: "Branding",
@@ -201,8 +201,8 @@ export const archiveItems: ArchiveItem[] = [
         tag: "otros",
         alt: {
             es: "ITALIA 2023",
-            en: "ITALIA 2023",
-            cat: "ITALIA 2023",
+            en: "ITALY 2023",
+            cat: "ITÀLIA 2023",
         },
         type: {
             es: "KODAK GOLD",
@@ -219,13 +219,13 @@ export const archiveItems: ArchiveItem[] = [
         tag: "señaletica",
         alt: {
             es: "Señal de orientación",
-            en: "Señal de orientación",
-            cat: "Señal de orientación",
+            en: "Wayfinding sign",
+            cat: "Senyal d'orientació",
         },
         type: {
             es: "Señalética",
-            en: "Señalética",
-            cat: "Señalética",
+            en: "Signage",
+            cat: "Senyalètica",
         },
         year: "2020",
         aspectRatio: "16:9",
@@ -237,13 +237,13 @@ export const archiveItems: ArchiveItem[] = [
         tag: "editorial",
         alt: {
             es: "Dirección de Arte",
-            en: "Dirección de Arte",
-            cat: "Dirección de Arte",
+            en: "Art Direction",
+            cat: "Direcció d'Art",
         },
         type: {
             es: "Presa de Escales",
             en: "Presa de Escales",
-            cat: "Presa de Escales",
+            cat: "Presa d'Escales",
         },
         year: "",
         aspectRatio: "4:5",
@@ -255,12 +255,12 @@ export const archiveItems: ArchiveItem[] = [
         tag: "editorial",
         alt: {
             es: "Vinilo",
-            en: "Vinilo",
-            cat: "Vinilo",
+            en: "Vinyl",
+            cat: "Vinil",
         },
         type: {
             es: "Artista Jowy",
-            en: "Artista Jowy",
+            en: "Artist Jowy",
             cat: "Artista Jowy",
         },
         year: "",
@@ -273,8 +273,8 @@ export const archiveItems: ArchiveItem[] = [
         tag: "editorial",
         alt: {
             es: "Folleto Barcelona Design Week",
-            en: "Folleto Barcelona Design Week",
-            cat: "Folleto Barcelona Design Week",
+            en: "Barcelona Design Week Brochure",
+            cat: "Fullet Barcelona Design Week",
         },
         type: {
             es: "",

@@ -42,9 +42,7 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                 2019 – {currentYear}
             </span>
         </div>
-        <h2
-            class="heading-upper text-left text-(--primary) text-[clamp(3rem,12vw,190px)] xl:text-[170px] leading-none"
-        >
+        <h2 class="heading-upper text-left text-(--primary) text-[clamp(3rem,12vw,190px)] xl:text-[170px] leading-none">
             {currentSection.title}
         </h2>
     </header>
@@ -54,23 +52,21 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
         aria-label="Filtros tags"
         class="w-full mt-8 flex flex-wrap items-center justify-start gap-x-6 gap-y-2"
     >
-        {
-            analysis.filters.map((filter) => {
-                const isSelected = filter.key === ARCHIVE_LAYOUT_ALL_KEY;
+        {analysis.filters.map((filter) => {
+            const isSelected = filter.key === ARCHIVE_LAYOUT_ALL_KEY;
 
-                return (
-                    <button
-                        type="button"
-                        data-archive-filter={filter.key}
-                        data-active={isSelected ? "true" : "false"}
-                        aria-pressed={isSelected ? "true" : "false"}
-                        class="cursor-pointer bg-transparent border-0 p-0 text-[11px] font-bold leading-none text-(--primary) underline-offset-4 hover:underline data-[active=true]:underline"
-                    >
-                        {getArchiveTagLabel(filter.key, locale)} ({filter.count})
-                    </button>
-                );
-            })
-        }
+            return (
+                <button
+                    type="button"
+                    data-archive-filter={filter.key}
+                    data-active={isSelected ? "true" : "false"}
+                    aria-pressed={isSelected ? "true" : "false"}
+                    class="cursor-pointer bg-transparent border-0 p-0 text-[11px] font-bold leading-none text-(--primary) underline-offset-4 hover:underline data-[active=true]:underline"
+                >
+                    {getArchiveTagLabel(filter.key, locale)} ({filter.count})
+                </button>
+            );
+        })}
     </div>
 
     <div data-archive-stage class="w-full mt-8">
@@ -80,18 +76,17 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
             class="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 lg:block lg:relative lg:aspect-(--archive-aspect)"
             style={`--archive-aspect: ${defaultLayout.aspectRatio};`}
         >
-            {
-                defaultLayout.placements.map((placement) => {
-                    const item = itemsById.get(placement.id);
-                    if (!item) return null;
+            {defaultLayout.placements.map((placement) => {
+                const item = itemsById.get(placement.id);
+                if (!item) return null;
 
-                    return (
-                        <figure
-                            data-archive-item={item.id}
-                            data-archive-tag={item.tag}
-                            class="w-full lg:absolute lg:left-(--item-left) lg:top-(--item-top) lg:w-(--item-width) will-change-[transform,opacity]"
-                            style={`--item-left: ${placement.leftPct}%; --item-top: ${placement.topPct}%; --item-width: ${placement.widthPct}%;`}
-                        >
+                return (
+                    <figure
+                        data-archive-item={item.id}
+                        data-archive-tag={item.tag}
+                        class="w-full lg:absolute lg:left-(--item-left) lg:top-(--item-top) lg:w-(--item-width) will-change-[transform,opacity]"
+                        style={`--item-left: ${placement.leftPct}%; --item-top: ${placement.topPct}%; --item-width: ${placement.widthPct}%;`}
+                    >
                         <div
                             class={`w-full overflow-hidden ${getAspectRatioClass(item.aspectRatio)}`}
                         >
@@ -129,8 +124,7 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                         </figcaption>
                     </figure>
                 );
-            })
-            }
+            })}
         </div>
     </div>
 
@@ -182,7 +176,9 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                     ),
                 );
                 const figures = Array.from(
-                    gallery.querySelectorAll<HTMLElement>("[data-archive-item]"),
+                    gallery.querySelectorAll<HTMLElement>(
+                        "[data-archive-item]",
+                    ),
                 );
 
                 let activeFlip: gsap.core.Timeline | null = null;
@@ -246,10 +242,10 @@ const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
                     const hasLeaving = figures.some((figure) => {
                         const itemId = figure.dataset.archiveItem;
                         const isVisible =
-                            !figure.hidden && !figure.classList.contains("hidden");
+                            !figure.hidden &&
+                            !figure.classList.contains("hidden");
                         return (
-                            isVisible &&
-                            (!itemId || !placementById.has(itemId))
+                            isVisible && (!itemId || !placementById.has(itemId))
                         );
                     });
 

@@ -14,13 +14,13 @@ export const services: ServiceItem[] = [
         id: "service-1",
         title: {
             es: "Identidad corporativa",
-            en: "Identidad corporativa",
-            cat: "Identidad corporativa",
+            en: "Corporate Identity",
+            cat: "Identitat corporativa",
         },
         description: {
             es: "Logotipos // Sistemas visuales completos",
-            en: "Logotipos // Sistemas visuales completos",
-            cat: "Logotipos // Sistemas visuales completos",
+            en: "Logos // Complete visual systems",
+            cat: "Logotips // Sistemes visuals complets",
         },
     },
     {
@@ -32,8 +32,8 @@ export const services: ServiceItem[] = [
         },
         description: {
             es: "Estrategia // Naming  // Tono y voz de marca",
-            en: "Estrategia // Naming  // Tono y voz de marca",
-            cat: "Estrategia // Naming  // Tono y voz de marca",
+            en: "Strategy // Naming // Brand tone & voice",
+            cat: "Estratègia // Naming // To i veu de marca",
         },
     },
     {
@@ -45,34 +45,34 @@ export const services: ServiceItem[] = [
         },
         description: {
             es: "Libros // Revistas // Catálogos",
-            en: "Libros // Revistas // Catálogos",
-            cat: "Libros // Revistas // Catálogos",
+            en: "Books // Magazines // Catalogs",
+            cat: "Llibres // Revistes // Catàlegs",
         },
     },
     {
         id: "service-4",
         title: {
             es: "Presentaciones",
-            en: "Presentaciones",
-            cat: "Presentaciones",
+            en: "Presentations",
+            cat: "Presentacions",
         },
         description: {
             es: "Documentos digitales",
-            en: "Documentos digitales",
-            cat: "Documentos digitales",
+            en: "Digital documents",
+            cat: "Documents digitals",
         },
     },
     {
         id: "service-5",
         title: {
             es: "Merchandising",
-            en: "Digital Design",
-            cat: "Disseny digital",
+            en: "Merchandising",
+            cat: "Marxandatge",
         },
         description: {
             es: "Bolsas // Camisetas // Roll-ups",
-            en: "Bolsas // Camisetas // Roll-ups",
-            cat: "Bolsas // Camisetas // Roll-ups",
+            en: "Tote bags // T-shirts // Roll-ups",
+            cat: "Bosses // Samarretes // Roll-ups",
         },
     },
     {
@@ -84,34 +84,34 @@ export const services: ServiceItem[] = [
         },
         description: {
             es: "Envases // Etiquetas // Fajas",
-            en: "Envases // Etiquetas // Fajas",
-            cat: "Envases // Etiquetas // Fajas",
+            en: "Containers // Labels // Belly bands",
+            cat: "Envasos // Etiquetes // Faixes",
         },
     },
     {
         id: "service-7",
         title: {
             es: "Señalética",
-            en: "Señalética",
-            cat: "Señalética",
+            en: "Signage",
+            cat: "Senyalètica",
         },
         description: {
             es: "Orientación y espacios de marca.",
-            en: "Orientación y espacios de marca.",
-            cat: "Orientación y espacios de marca.",
+            en: "Wayfinding and brand spaces.",
+            cat: "Orientació i espais de marca.",
         },
     },
     {
         id: "service-8",
         title: {
             es: "Comunicación visual",
-            en: "Comunicación visual",
-            cat: "Comunicación visual",
+            en: "Visual Communication",
+            cat: "Comunicació visual",
         },
         description: {
             es: "RRSS",
-            en: "RRSS",
-            cat: "RRSS",
+            en: "Social Media",
+            cat: "XXSS",
         },
     },
 ];

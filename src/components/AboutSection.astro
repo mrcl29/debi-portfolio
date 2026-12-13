@@ -1,6 +1,10 @@
 ---
 import { Image } from "astro:assets";
-import { aboutContent, resolveLocalizedText, type LocaleKey } from "@/constants/about";
+import {
+    aboutContent,
+    resolveLocalizedText,
+    type LocaleKey,
+} from "@/constants/about";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 
@@ -14,8 +18,10 @@ const t = useTranslations(lang);
 
 const sectionTitleClass =
     "heading-upper text-(--primary) text-[clamp(2.25rem,5vw,80px)] leading-[0.98] tracking-tight wrap-break-word";
-const mediumHeadingClass = "font-medium text-[clamp(1.25rem,2.2vw,30px)] leading-[1.2] text-(--primary)";
-const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) whitespace-pre-line";
+const mediumHeadingClass =
+    "font-medium text-[clamp(1.25rem,2.2vw,30px)] leading-[1.2] text-(--primary)";
+const bodyTextClass =
+    "font-normal text-[15px] leading-relaxed text-(--primary) whitespace-pre-line";
 ---
 
 <section class="w-full overflow-x-clip px-[5%] py-[2dvh] md:py-[2dvh]">
@@ -46,7 +52,10 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                 )}
             </figure>
 
-            <section aria-labelledby="about-experience-heading" class="flex flex-col gap-8">
+            <section
+                aria-labelledby="about-experience-heading"
+                class="flex flex-col gap-8"
+            >
                 <h2 id="about-experience-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.experience[locale]}
                 </h2>
@@ -58,13 +67,18 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                                 {exp.title[locale]} <br /> {exp.startYear} -{" "}
                                 {resolveLocalizedText(exp.endYear, locale)}
                             </h3>
-                            <p class={bodyTextClass}>{exp.description[locale].trim()}</p>
+                            <p class={bodyTextClass}>
+                                {exp.description[locale].trim()}
+                            </p>
                         </li>
                     ))}
                 </ul>
             </section>
 
-            <section aria-labelledby="about-skills-heading" class="flex flex-col gap-8">
+            <section
+                aria-labelledby="about-skills-heading"
+                class="flex flex-col gap-8"
+            >
                 <h2 id="about-skills-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.skills[locale]}
                 </h2>
@@ -72,7 +86,9 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                 <div class="flex flex-col gap-8">
                     {aboutContent.skillGroups.map((group) => (
                         <div class="flex flex-col gap-3">
-                            <h3 class={mediumHeadingClass}>{group.area[locale]}</h3>
+                            <h3 class={mediumHeadingClass}>
+                                {group.area[locale]}
+                            </h3>
                             <ul class="list-disc pl-5 flex flex-col gap-1.5 font-normal text-[15px] leading-relaxed text-(--primary)">
                                 {group.items.map((item) => (
                                     <li>{item[locale]}</li>
@@ -86,7 +102,10 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
 
         <!-- Right column -->
         <div class="w-full min-w-0 flex flex-col gap-14 md:gap-20">
-            <section aria-labelledby="about-intro-heading" class="flex flex-col gap-6 md:gap-8">
+            <section
+                aria-labelledby="about-intro-heading"
+                class="flex flex-col gap-6 md:gap-8"
+            >
                 <h1
                     id="about-intro-heading"
                     class="font-extrabold text-(--secondary) text-[clamp(3.75rem,11vw,190px)] leading-[0.92] tracking-[-0.03em]"
@@ -98,7 +117,10 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                 </p>
             </section>
 
-            <section aria-labelledby="about-education-heading" class="flex flex-col gap-8">
+            <section
+                aria-labelledby="about-education-heading"
+                class="flex flex-col gap-8"
+            >
                 <h2 id="about-education-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.education[locale]}
                 </h2>
@@ -109,14 +131,18 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                             <h3>{edu.name[locale]}</h3>
                             <p class="text-[15px]">{edu.institution[locale]}</p>
                             <p class="text-[18px]">
-                                {edu.startYear} - {resolveLocalizedText(edu.endYear, locale)}
+                                {edu.startYear} -{" "}
+                                {resolveLocalizedText(edu.endYear, locale)}
                             </p>
                         </li>
                     ))}
                 </ul>
             </section>
 
-            <section aria-labelledby="about-awards-heading" class="flex flex-col gap-8">
+            <section
+                aria-labelledby="about-awards-heading"
+                class="flex flex-col gap-8"
+            >
                 <h2 id="about-awards-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.awards[locale]}
                 </h2>
@@ -132,13 +158,18 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                                     {award.subtitle[locale]}
                                 </p>
                             )}
-                            <p class={bodyTextClass}>{award.description[locale].trim()}</p>
+                            <p class={bodyTextClass}>
+                                {award.description[locale].trim()}
+                            </p>
                         </li>
                     ))}
                 </ul>
             </section>
 
-            <section aria-labelledby="about-other-projects-heading" class="flex flex-col gap-8">
+            <section
+                aria-labelledby="about-other-projects-heading"
+                class="flex flex-col gap-8"
+            >
                 <h2 id="about-other-projects-heading" class={sectionTitleClass}>
                     {aboutContent.sectionTitles.otherProjects[locale]}
                 </h2>
@@ -146,7 +177,9 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                 <div class="flex flex-col gap-8">
                     {aboutContent.otherProjectGroups.map((group) => (
                         <div class="flex flex-col gap-3">
-                            <h3 class={mediumHeadingClass}>{group.area[locale]}</h3>
+                            <h3 class={mediumHeadingClass}>
+                                {group.area[locale]}
+                            </h3>
                             <ul class="flex flex-col gap-2.5">
                                 {group.projects.map((item) => (
                                     <li>
@@ -163,7 +196,10 @@ const bodyTextClass = "font-normal text-[15px] leading-relaxed text-(--primary) 
                                             >
                                                 ↗
                                             </span>
-                                            <span class="sr-only"> ({t.contact.opensInNewWindow})</span>
+                                            <span class="sr-only">
+                                                {" "}
+                                                ({t.contact.opensInNewWindow})
+                                            </span>
                                         </a>
                                     </li>
                                 ))}

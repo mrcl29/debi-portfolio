@@ -32,8 +32,12 @@ const t = useTranslations(lang);
 
 <script>
     const setupIntro = () => {
-        const overlay = document.getElementById("intro-overlay") as HTMLElement | null;
-        const textElement = document.getElementById("intro-text") as HTMLElement | null;
+        const overlay = document.getElementById(
+            "intro-overlay",
+        ) as HTMLElement | null;
+        const textElement = document.getElementById(
+            "intro-text",
+        ) as HTMLElement | null;
         if (!overlay || !textElement) return;
 
         // Si ya está oculto (por persistencia o script inline), no hacemos nada

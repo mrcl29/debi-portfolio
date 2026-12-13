@@ -4,60 +4,60 @@ import type { LandingSectionId } from "@/constants/sections";
 export type SectionsContent = Record<LandingSectionId, string>;
 
 export interface NavContent {
-  toggleTheme: string;
-  changeLanguage: string;
-  openMenu: string;
-  closeMenu: string;
+    toggleTheme: string;
+    changeLanguage: string;
+    openMenu: string;
+    closeMenu: string;
 }
 
 export interface IntroSectionContent {
-  roleTitle: string;
-  tags: [string, string, string, string];
-  description: string;
-  ctaProjects: string;
-  ctaContact: string;
-  statement: string;
+    roleTitle: string;
+    tags: [string, string, string, string];
+    description: string;
+    ctaProjects: string;
+    ctaContact: string;
+    statement: string;
 }
 
 export interface ContactSectionContent {
-  headline: string;
-  nameLabel: string;
-  emailLabel: string;
-  messageLabel: string;
-  submitLabel: string;
-  sendingLabel: string;
-  subjectPrefix: string;
-  validationRequired: string;
-  validationEmail: string;
-  successMessage: string;
-  errorMessage: string;
-  notConfiguredError: string;
-  opensInNewWindow: string;
+    headline: string;
+    nameLabel: string;
+    emailLabel: string;
+    messageLabel: string;
+    submitLabel: string;
+    sendingLabel: string;
+    subjectPrefix: string;
+    validationRequired: string;
+    validationEmail: string;
+    successMessage: string;
+    errorMessage: string;
+    notConfiguredError: string;
+    opensInNewWindow: string;
 }
 
 export interface FooterContent {
-  rightsReserved: string;
-  designedBy: string;
-  andDevelopedBy: string;
+    rightsReserved: string;
+    designedBy: string;
+    andDevelopedBy: string;
 }
 
 export interface PageContent {
-  title: string;
+    title: string;
 }
 
 export interface PageMap {
-  index: PageContent;
-  about: PageContent;
+    index: PageContent;
+    about: PageContent;
 }
 
 export default interface LangDict {
-  intro: {
-    phrases: [string, string];
-  };
-  nav: NavContent;
-  sections: SectionsContent;
-  landingIntro: IntroSectionContent;
-  contact: ContactSectionContent;
-  footer: FooterContent;
-  pages: PageMap;
+    intro: {
+        phrases: [string, string];
+    };
+    nav: NavContent;
+    sections: SectionsContent;
+    landingIntro: IntroSectionContent;
+    contact: ContactSectionContent;
+    footer: FooterContent;
+    pages: PageMap;
 }

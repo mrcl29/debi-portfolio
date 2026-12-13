@@ -254,7 +254,9 @@ function packOrder(
     let freeRects: Rect[] = [
         { x: 0, y: 0, width: canvasWidth + gap, height: MAX_STRIP_HEIGHT },
     ];
-    const rawPlacements: Array<Omit<PackedPlacement, "leftPct" | "topPct" | "widthPct">> = [];
+    const rawPlacements: Array<
+        Omit<PackedPlacement, "leftPct" | "topPct" | "widthPct">
+    > = [];
     let maxBottom = 0;
     let totalItemArea = 0;
 
@@ -315,7 +317,8 @@ function packOrder(
     const placements: PackedPlacement[] = rawPlacements.map((placement) => ({
         ...placement,
         leftPct: roundPct((placement.x / canvasWidth) * 100),
-        topPct: canvasHeight > 0 ? roundPct((placement.y / canvasHeight) * 100) : 0,
+        topPct:
+            canvasHeight > 0 ? roundPct((placement.y / canvasHeight) * 100) : 0,
         widthPct: roundPct((placement.width / canvasWidth) * 100),
     }));
 
@@ -407,10 +410,14 @@ export function buildArchiveLayouts(
     const resolvedTags = tags ?? analyzeArchiveItems(items).tags;
     const baseSeed = options.seed ?? Math.floor(Math.random() * 0xffffffff);
     const layouts = {
-        [ARCHIVE_LAYOUT_ALL_KEY]: packArchiveItems(items, ARCHIVE_LAYOUT_ALL_KEY, {
-            ...options,
-            seed: baseSeed,
-        }),
+        [ARCHIVE_LAYOUT_ALL_KEY]: packArchiveItems(
+            items,
+            ARCHIVE_LAYOUT_ALL_KEY,
+            {
+                ...options,
+                seed: baseSeed,
+            },
+        ),
     } as ArchiveLayoutsMap;
 
     resolvedTags.forEach((tag, index) => {

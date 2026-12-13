@@ -15,8 +15,7 @@ const currentSection = section ?? getLandingSection(t, "contact");
 
 const linkClass =
     "inline-flex items-center text-[20px] md:text-[20px] font-bold text-(--primary) transition-colors hover:text-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--secondary)";
-const fieldLabelClass =
-    "text-[10px] font-bold leading-none text-(--primary)";
+const fieldLabelClass = "text-[10px] font-bold leading-none text-(--primary)";
 const fieldInputClass =
     "w-full bg-transparent border-0 border-b border-(--primary) py-1.5 text-[14px] md:text-[15px] font-medium text-(--primary) focus:outline-none focus:border-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--secondary) transition-colors";
 
@@ -39,40 +38,34 @@ const contactFormConfig = {
     class="w-full min-h-dvh lg:h-dvh overflow-x-clip px-[5%] py-[5dvh] grid grid-cols-1 lg:grid-rows-2 gap-12 lg:gap-0"
 >
     <div class="w-full flex items-center justify-center text-center min-h-0">
-        <h2
-            class="w-full text-center font-extrabold text-(--primary) text-[clamp(2.5rem,min(9vw,16dvh),200px)] leading-[0.95] tracking-[-0.03em] text-balance"
-        >
+        <h2 class="w-full text-center font-extrabold text-(--primary) text-[clamp(2.5rem,min(9vw,16dvh),200px)] leading-[0.95] tracking-[-0.03em] text-balance">
             {t.contact.headline}
         </h2>
     </div>
 
-    <div
-        class="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 content-center items-start min-h-0"
-    >
+    <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 content-center items-start min-h-0">
         <div class="flex flex-col items-start gap-4 text-left">
             <a href={`mailto:${contactEmail}`} class={linkClass}>
                 {contactEmail}
             </a>
 
             <ul class="flex flex-col items-start gap-3">
-                {
-                    contactSocialLinks.map((social) => (
-                        <li>
-                            <a
-                                href={social.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class={linkClass}
-                            >
-                                {social.title}
-                                <span class="sr-only">
-                                    {" "}
-                                    ({t.contact.opensInNewWindow})
-                                </span>
-                            </a>
-                        </li>
-                    ))
-                }
+                {contactSocialLinks.map((social) => (
+                    <li>
+                        <a
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class={linkClass}
+                        >
+                            {social.title}
+                            <span class="sr-only">
+                                {" "}
+                                ({t.contact.opensInNewWindow})
+                            </span>
+                        </a>
+                    </li>
+                ))}
             </ul>
         </div>
 
@@ -171,7 +164,9 @@ const contactFormConfig = {
 
     let contactController: AbortController | null = null;
 
-    function parseConfig(section: HTMLElement | null): ContactFormConfig | null {
+    function parseConfig(
+        section: HTMLElement | null,
+    ): ContactFormConfig | null {
         const configEl = section?.querySelector<HTMLScriptElement>(
             "[data-contact-config]",
         );
@@ -203,8 +198,9 @@ const contactFormConfig = {
             import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY ?? ""
         ).trim();
 
-        const forms =
-            document.querySelectorAll<HTMLFormElement>("[data-contact-form]");
+        const forms = document.querySelectorAll<HTMLFormElement>(
+            "[data-contact-form]",
+        );
 
         forms.forEach((form) => {
             const section = form.closest<HTMLElement>("section");
@@ -242,7 +238,9 @@ const contactFormConfig = {
             let isSubmitting = false;
 
             const clearFieldErrors = () => {
-                fields.forEach((field) => field.removeAttribute("aria-invalid"));
+                fields.forEach((field) =>
+                    field.removeAttribute("aria-invalid"),
+                );
             };
 
             fields.forEach((field) => {
@@ -336,7 +334,11 @@ const contactFormConfig = {
                         if (response.ok && data?.success === true) {
                             form.reset();
                             clearFieldErrors();
-                            setStatus(statusEl, "success", config.successMessage);
+                            setStatus(
+                                statusEl,
+                                "success",
+                                config.successMessage,
+                            );
                         } else {
                             setStatus(statusEl, "error", config.errorMessage);
                         }

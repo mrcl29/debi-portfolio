@@ -15,7 +15,9 @@ interface Props {
 }
 
 const { lang, sections } = Astro.props;
-const currentLang = (lang in languages ? lang : getLangFromUrl(Astro.url)) as Lang;
+const currentLang = (
+    lang in languages ? lang : getLangFromUrl(Astro.url)
+) as Lang;
 const t = useTranslations(currentLang);
 
 const navItems = sections ?? getLandingSections(t);
@@ -53,16 +55,14 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
 
         <div class="flex items-center gap-4 md:gap-6 lg:gap-8">
             <div class="hidden md:flex items-center gap-6 lg:gap-8">
-                {
-                    navItems.map((item) => (
-                        <a
-                            href={getSectionHref(item.id)}
-                            class="font-normal text-sm md:text-base text-(--primary) hover:text-secondary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
-                        >
-                            {item.title}
-                        </a>
-                    ))
-                }
+                {navItems.map((item) => (
+                    <a
+                        href={getSectionHref(item.id)}
+                        class="font-normal text-sm md:text-base text-(--primary) hover:text-secondary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    >
+                        {item.title}
+                    </a>
+                ))}
             </div>
 
             <div class="flex items-center gap-3 md:gap-4">
@@ -137,27 +137,25 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                         role="menu"
                         class="hidden absolute right-0 mt-2 min-w-32 rounded-md border border-(--primary)/15 bg-(--background) py-1 shadow-sm"
                     >
-                        {
-                            langOptions.map((option) => (
-                                <a
-                                    href={option.href}
-                                    role="menuitem"
-                                    aria-current={
-                                        option.code === currentLang
-                                            ? "page"
-                                            : undefined
-                                    }
-                                    class:list={[
-                                        "block px-3 py-1.5 text-sm transition-colors hover:text-secondary",
-                                        option.code === currentLang
-                                            ? "text-secondary font-bold"
-                                            : "font-normal text-(--primary)",
-                                    ]}
-                                >
-                                    {option.label}
-                                </a>
-                            ))
-                        }
+                        {langOptions.map((option) => (
+                            <a
+                                href={option.href}
+                                role="menuitem"
+                                aria-current={
+                                    option.code === currentLang
+                                        ? "page"
+                                        : undefined
+                                }
+                                class:list={[
+                                    "block px-3 py-1.5 text-sm transition-colors hover:text-secondary",
+                                    option.code === currentLang
+                                        ? "text-secondary font-bold"
+                                        : "font-normal text-(--primary)",
+                                ]}
+                            >
+                                {option.label}
+                            </a>
+                        ))}
                     </div>
                 </div>
 
@@ -209,19 +207,17 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
         class="hidden md:hidden border-t border-(--primary)/10 bg-(--background) px-6 py-4"
     >
         <ul class="flex flex-col gap-3">
-            {
-                navItems.map((item) => (
-                    <li>
-                        <a
-                            href={getSectionHref(item.id)}
-                            data-mobile-nav-link
-                            class="block py-1 font-normal text-base text-(--primary) hover:text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
-                        >
-                            {item.title}
-                        </a>
-                    </li>
-                ))
-            }
+            {navItems.map((item) => (
+                <li>
+                    <a
+                        href={getSectionHref(item.id)}
+                        data-mobile-nav-link
+                        class="block py-1 font-normal text-base text-(--primary) hover:text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    >
+                        {item.title}
+                    </a>
+                </li>
+            ))}
         </ul>
     </div>
 </header>
@@ -324,7 +320,8 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
         themeToggle?.addEventListener(
             "click",
             () => {
-                const isDark = document.documentElement.classList.toggle("dark");
+                const isDark =
+                    document.documentElement.classList.toggle("dark");
                 localStorage.setItem("theme", isDark ? "dark" : "light");
                 syncThemeAria();
             },
