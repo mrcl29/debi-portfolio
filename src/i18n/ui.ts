@@ -31,7 +31,7 @@ export const ui: Record<keyof typeof languages, langDict> = {
         },
         landingIntro: {
             roleTitle: 'Diseñadora gráfica // Directora de Arte',
-            tags: ['(2) Identidad visual', 'Branding', 'Eventos', 'Dirección de Arte'],
+            tags: ['Identidad visual', 'Branding', 'Eventos', 'Dirección de Arte'],
             description: 'Combino creatividad, estrategia y sensibilidad estética para desarrollar proyectos que comunican, conectan y dejan huella.',
             ctaProjects: 'Ver proyectos',
             ctaContact: 'Contactar',
@@ -61,6 +61,9 @@ export const ui: Record<keyof typeof languages, langDict> = {
             index: {
                 title: 'Inicio',
             },
+            about: {
+                title: 'Sobre mí',
+            },
         },
     },
     en: {
@@ -83,7 +86,7 @@ export const ui: Record<keyof typeof languages, langDict> = {
         },
         landingIntro: {
             roleTitle: 'Graphic Designer // Art Director',
-            tags: ['(2) Visual Identity', 'Branding', 'Events', 'Art Direction'],
+            tags: ['Visual Identity', 'Branding', 'Events', 'Art Direction'],
             description: 'I combine creativity, strategy, and aesthetic sensitivity to develop projects that communicate, connect, and leave a mark.',
             ctaProjects: 'View projects',
             ctaContact: 'Contact',
@@ -113,6 +116,9 @@ export const ui: Record<keyof typeof languages, langDict> = {
             index: {
                 title: 'Home',
             },
+            about: {
+                title: 'About me',
+            },
         },
     },
     cat: {
@@ -135,7 +141,7 @@ export const ui: Record<keyof typeof languages, langDict> = {
         },
         landingIntro: {
             roleTitle: 'Dissenyadora gràfica // Directora d\'Art',
-            tags: ['(2) Identitat visual', 'Branding', 'Esdeveniments', 'Direcció d\'Art'],
+            tags: ['Identitat visual', 'Branding', 'Esdeveniments', 'Direcció d\'Art'],
             description: 'Combino creativitat, estratègia i sensibilitat estètica per desenvolupar projectes que comuniquen, connecten i deixen empremta.',
             ctaProjects: 'Veure projectes',
             ctaContact: 'Contactar',
@@ -164,6 +170,9 @@ export const ui: Record<keyof typeof languages, langDict> = {
         pages: {
             index: {
                 title: 'Inici',
+            },
+            about: {
+                title: 'Sobre mi',
             },
         },
     },

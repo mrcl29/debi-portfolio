@@ -20,6 +20,13 @@ const t = useTranslations(currentLang);
 
 const navItems = sections ?? getLandingSections(t);
 
+const normalizedPathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isLandingPage =
+    normalizedPathname === `/${currentLang}` ||
+    normalizedPathname === `/${currentLang}/index.html`;
+const getSectionHref = (sectionId: string) =>
+    isLandingPage ? `#${sectionId}` : `/${currentLang}/#${sectionId}`;
+
 const langOptions = (["es", "cat", "en"] as const).map((code) => ({
     code,
     label: languages[code],
@@ -49,7 +56,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                 {
                     navItems.map((item) => (
                         <a
-                            href={`#${item.id}`}
+                            href={getSectionHref(item.id)}
                             class="font-normal text-sm md:text-base text-(--primary) hover:text-secondary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                         >
                             {item.title}
@@ -206,7 +213,7 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                 navItems.map((item) => (
                     <li>
                         <a
-                            href={`#${item.id}`}
+                            href={getSectionHref(item.id)}
                             data-mobile-nav-link
                             class="block py-1 font-normal text-base text-(--primary) hover:text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                         >

@@ -1,0 +1,21 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import AboutSection from "@/components/AboutSection.astro";
+import { getLandingSections } from "@/constants/sections";
+import { defaultLang, languages } from "@/i18n/ui";
+import { useTranslations } from "@/i18n/utils";
+
+export function getStaticPaths() {
+    return Object.keys(languages).map((lang) => {
+        return { params: { lang } };
+    });
+}
+
+const lang = Astro.params.lang ?? defaultLang;
+const t = useTranslations(lang);
+const landingSections = getLandingSections(t);
+---
+
+<MainLayout title={t.pages.about.title} lang={lang} sections={landingSections}>
+    <AboutSection lang={lang} />
+</MainLayout>

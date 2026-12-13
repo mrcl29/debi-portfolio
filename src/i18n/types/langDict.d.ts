@@ -47,6 +47,7 @@ export interface PageContent {
 
 export interface PageMap {
   index: PageContent;
+  about: PageContent;
 }
 
 export default interface LangDict {
