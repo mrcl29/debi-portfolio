@@ -84,10 +84,18 @@ jobs:
       - name: Audit production dependencies
         run: bun audit --prod
 
-  build:
-    name: Build & Smoke Tests
+  quality:
+    name: Code Quality & Security
     runs-on: ubuntu-latest
     needs: [format, typecheck, test, security]
+    steps:
+      - name: Confirm quality and security gate
+        run: echo "All quality and security checks passed."
+
+  build:
+    name: Build Verification
+    runs-on: ubuntu-latest
+    needs: quality
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
