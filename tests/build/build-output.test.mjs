@@ -133,10 +133,10 @@ describe("built static site smoke tests", () => {
             sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),
             (match) => match[1],
         );
-        assert.ok(locUrls.length > 0, "sitemap.xml should contain at least one <loc> URL");
-        assert.ok(
-            locUrls.some((url) => url === "https://bydebora.es/"),
-            "sitemap.xml should contain the canonical root URL",
+        assert.equal(
+            locUrls.length,
+            LOCALES.length * 2,
+            "sitemap.xml should contain all localized landing and about URLs",
         );
         for (const locUrl of locUrls) {
             const parsed = new URL(locUrl);
@@ -144,14 +144,15 @@ describe("built static site smoke tests", () => {
             assert.equal(parsed.hostname, "bydebora.es");
         }
 
+        const locUrlSet = new Set(locUrls);
         for (const lang of LOCALES) {
             assert.ok(
-                sitemap.includes(`<loc>https://bydebora.es/${lang}/</loc>`),
+                locUrlSet.has(`https://bydebora.es/${lang}/`),
+                `sitemap.xml missing https://bydebora.es/${lang}/`,
             );
             assert.ok(
-                sitemap.includes(
-                    `<loc>https://bydebora.es/${lang}/about/</loc>`,
-                ),
+                locUrlSet.has(`https://bydebora.es/${lang}/about/`),
+                `sitemap.xml missing https://bydebora.es/${lang}/about/`,
             );
         }
 
