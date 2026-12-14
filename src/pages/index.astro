@@ -1,5 +1,6 @@
 ---
-// src/pages/index.astro
-// Simplemente redirige al idioma por defecto
-return Astro.redirect("/es/");
+import LandingPage from "@/components/LandingPage.astro";
+import { defaultLang } from "@/i18n/ui";
 ---
+
+<LandingPage lang={defaultLang} />

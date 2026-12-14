@@ -24,6 +24,8 @@ const navItems = sections ?? getLandingSections(t);
 
 const normalizedPathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isLandingPage =
+    normalizedPathname === "/" ||
+    normalizedPathname === "/index.html" ||
     normalizedPathname === `/${currentLang}` ||
     normalizedPathname === `/${currentLang}/index.html`;
 const getSectionHref = (sectionId: string) =>
@@ -263,13 +265,20 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
 
         const setNavbarHidden = (hidden: boolean) => {
             if (!siteNavbar) return;
-            siteNavbar.dataset.hidden = hidden ? "true" : "false";
+            const nextValue = hidden ? "true" : "false";
+            if (siteNavbar.dataset.hidden !== nextValue) {
+                siteNavbar.dataset.hidden = nextValue;
+            }
         };
 
         const syncThemeAria = () => {
             if (!themeToggle) return;
-            const isDark = document.documentElement.classList.contains("dark");
-            themeToggle.setAttribute("aria-pressed", String(isDark));
+            const nextValue = String(
+                document.documentElement.classList.contains("dark"),
+            );
+            if (themeToggle.getAttribute("aria-pressed") !== nextValue) {
+                themeToggle.setAttribute("aria-pressed", nextValue);
+            }
         };
 
         const setLangMenuOpen = (open: boolean) => {
@@ -294,13 +303,13 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
             );
         };
 
-        syncThemeAria();
-        setNavbarHidden(false);
-
         let lastScrollY = Math.max(0, window.scrollY);
         let scrollTicking = false;
         const HIDE_THRESHOLD = 64;
         const SCROLL_DELTA = 8;
+
+        syncThemeAria();
+        setNavbarHidden(false);
 
         const updateNavbarOnScroll = () => {
             scrollTicking = false;
@@ -479,7 +488,4 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
     };
 
     document.addEventListener("astro:page-load", initNavbar);
-    if (document.readyState !== "loading") {
-        initNavbar();
-    }
 </script>

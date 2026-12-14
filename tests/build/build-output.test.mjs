@@ -54,6 +54,34 @@ function assertSeoAndA11yBasics(html, fileLabel, expectedHtmlLang) {
     );
 }
 
+function assertPerformanceBasics(html, fileLabel) {
+    assert.match(
+        html,
+        /<link[^>]*rel="preload"[^>]*href="[^"]*\.woff2"[^>]*type="font\/woff2"/,
+        `${fileLabel} must preload WOFF2 font`,
+    );
+    assert.ok(
+        !html.includes(".ttf"),
+        `${fileLabel} must not reference legacy .ttf fonts`,
+    );
+    assert.ok(
+        html.includes("<picture") &&
+            html.includes('type="image/avif"') &&
+            html.includes("srcset=") &&
+            html.includes("sizes="),
+        `${fileLabel} must render responsive AVIF/WebP <picture> markup`,
+    );
+    assert.ok(
+        html.includes("<style") && !html.includes('rel="stylesheet"'),
+        `${fileLabel} must inline critical stylesheets without render-blocking <link rel="stylesheet">`,
+    );
+    assert.doesNotMatch(
+        html,
+        /<script[^>]*src="[^"]*gsap[^"]*"/i,
+        `${fileLabel} must defer GSAP loading instead of eager <script src>`,
+    );
+}
+
 describe("built static site smoke tests", () => {
     it("emits root, SEO, icon, 404, and localized landing and about routes", () => {
         const expectedRoutes = [
@@ -79,6 +107,30 @@ describe("built static site smoke tests", () => {
         }
     });
 
+    it("renders root index.html directly as Spanish landing page without meta refresh redirect", () => {
+        const html = readDistFile("index.html");
+        assertSeoAndA11yBasics(html, "dist/index.html", getHtmlLang("es"));
+        assertPerformanceBasics(html, "dist/index.html");
+        assert.ok(
+            !html.includes('http-equiv="refresh"'),
+            "dist/index.html must not contain a meta refresh redirect",
+        );
+        assert.ok(
+            html.includes(
+                '<link rel="canonical" href="https://bydebora.es/es/">',
+            ),
+            "dist/index.html must canonicalize to https://bydebora.es/es/",
+        );
+        assert.ok(
+            html.includes('id="intro-photo-slider"'),
+            "dist/index.html missing intro photo slider",
+        );
+        assert.ok(
+            html.includes("hidden md:block"),
+            "dist/index.html missing mobile-hidden hero overlay class",
+        );
+    });
+
     it("renders localized landing pages with section IDs, SEO, single h1, hero slider, and about links", () => {
         for (const lang of LOCALES) {
             const html = readDistFile(`${lang}/index.html`);
@@ -87,6 +139,7 @@ describe("built static site smoke tests", () => {
                 `dist/${lang}/index.html`,
                 getHtmlLang(lang),
             );
+            assertPerformanceBasics(html, `dist/${lang}/index.html`);
             assert.ok(html.includes("<footer"));
             assert.ok(
                 html.includes(`href="/${lang}/about/"`),

@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import OptimizedPicture from "@/components/OptimizedPicture.astro";
 import {
     archiveItems,
     getArchiveTagLabel,
@@ -13,10 +13,6 @@ import {
     getAspectRatioClass,
     getBuildArchiveBundle,
 } from "@/utils/archivePacker";
-import {
-    getPublicImageDimensions,
-    type PublicImageDimensions,
-} from "@/utils/imageDimensions";
 
 interface Props {
     lang: string;
@@ -33,15 +29,6 @@ const { analysis, layouts: archiveLayouts } =
     getBuildArchiveBundle(archiveItems);
 const defaultLayout = archiveLayouts[ARCHIVE_LAYOUT_ALL_KEY];
 const itemsById = new Map(archiveItems.map((item) => [item.id, item]));
-
-const imageDimensions = new Map<string, PublicImageDimensions>();
-await Promise.all(
-    archiveItems.map(async (item) => {
-        if (typeof item.path !== "string") return;
-        const dims = await getPublicImageDimensions(item.path);
-        if (dims) imageDimensions.set(item.path, dims);
-    }),
-);
 ---
 
 <section
@@ -103,10 +90,6 @@ await Promise.all(
             {defaultLayout.placements.map((placement) => {
                 const item = itemsById.get(placement.id);
                 if (!item) return null;
-                const dims =
-                    typeof item.path === "string"
-                        ? imageDimensions.get(item.path)
-                        : undefined;
 
                 return (
                     <figure
@@ -124,20 +107,15 @@ await Promise.all(
                                     role="img"
                                     aria-label={item.alt[locale]}
                                 />
-                            ) : typeof item.path === "string" ? (
-                                <img
+                            ) : (
+                                <OptimizedPicture
                                     src={item.path}
                                     alt={item.alt[locale]}
-                                    width={dims?.width}
-                                    height={dims?.height}
-                                    class="w-full h-full object-cover block"
+                                    widths={[320, 480, 640, 840]}
+                                    sizes={`(max-width: 639px) 90vw, (max-width: 1023px) 44vw, ${Math.max(15, Math.ceil(placement.widthPct * 0.9))}vw`}
+                                    quality={76}
                                     loading="lazy"
                                     decoding="async"
-                                />
-                            ) : (
-                                <Image
-                                    src={item.path}
-                                    alt={item.alt[locale]}
                                     class="w-full h-full object-cover block"
                                 />
                             )}
@@ -168,16 +146,33 @@ await Promise.all(
 </section>
 
 <script>
-    import gsap from "gsap";
-    import { Flip } from "gsap/Flip";
+    import type gsap from "gsap";
+    import type { Flip as FlipType } from "gsap/Flip";
     import type {
         ArchiveLayoutsMap,
         PackedPlacement,
     } from "@/utils/archivePacker";
 
-    gsap.registerPlugin(Flip);
+    interface GsapFlipBundle {
+        gsap: typeof gsap;
+        Flip: typeof FlipType;
+    }
 
     let archiveAbortController: AbortController | null = null;
+    let gsapFlipPromise: Promise<GsapFlipBundle> | null = null;
+
+    const loadGsapFlip = (): Promise<GsapFlipBundle> => {
+        gsapFlipPromise ??= Promise.all([
+            import("gsap"),
+            import("gsap/Flip"),
+        ]).then(([gsapMod, flipMod]) => {
+            const gsapInstance = gsapMod.default;
+            const FlipPlugin = flipMod.Flip;
+            gsapInstance.registerPlugin(FlipPlugin);
+            return { gsap: gsapInstance, Flip: FlipPlugin };
+        });
+        return gsapFlipPromise;
+    };
 
     const initArchive = () => {
         archiveAbortController?.abort();
@@ -217,17 +212,139 @@ await Promise.all(
 
                 let activeFlip: gsap.core.Timeline | null = null;
                 let activeHeightTween: gsap.core.Tween | null = null;
+                let layoutRequestId = 0;
 
                 signal.addEventListener("abort", () => {
                     activeFlip?.kill();
                     activeHeightTween?.kill();
                 });
 
-                const applyLayout = (filterKey: string) => {
+                const warmGsapFlip = () => {
+                    void loadGsapFlip();
+                };
+
+                filterButtons.forEach((button) => {
+                    button.addEventListener("pointerenter", warmGsapFlip, {
+                        once: true,
+                        passive: true,
+                        signal,
+                    });
+                    button.addEventListener("focus", warmGsapFlip, {
+                        once: true,
+                        passive: true,
+                        signal,
+                    });
+                });
+
+                const applyLayout = async (filterKey: string) => {
                     const layout = layouts[filterKey];
                     if (!layout || gallery.dataset.activeLayout === filterKey) {
                         return;
                     }
+
+                    const requestId = ++layoutRequestId;
+                    const prefersReducedMotion = window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                    ).matches;
+
+                    if (prefersReducedMotion) {
+                        activeHeightTween?.kill();
+                        activeHeightTween = null;
+                        stage.style.height = "";
+
+                        activeFlip?.kill();
+                        activeFlip = null;
+
+                        let activeLabel = filterKey;
+                        let activeCount = String(layout.placements.length);
+                        filterButtons.forEach((button) => {
+                            const isActive =
+                                button.dataset.archiveFilter === filterKey;
+                            button.dataset.active = isActive ? "true" : "false";
+                            button.setAttribute(
+                                "aria-pressed",
+                                isActive ? "true" : "false",
+                            );
+                            if (isActive) {
+                                activeLabel =
+                                    button.dataset.filterLabel || filterKey;
+                                activeCount =
+                                    button.dataset.filterCount || activeCount;
+                            }
+                        });
+                        if (statusEl?.dataset.statusTemplate) {
+                            statusEl.textContent =
+                                statusEl.dataset.statusTemplate
+                                    .replace("{count}", activeCount)
+                                    .replace("{filter}", activeLabel);
+                        }
+
+                        const placementById = new Map<
+                            string,
+                            { placement: PackedPlacement; index: number }
+                        >(
+                            layout.placements.map((placement, index) => [
+                                placement.id,
+                                { placement, index },
+                            ]),
+                        );
+
+                        gallery.dataset.activeLayout = layout.key;
+                        gallery.style.setProperty(
+                            "--archive-aspect",
+                            String(layout.aspectRatio),
+                        );
+
+                        figures.forEach((figure) => {
+                            delete figure.dataset.archiveLeaving;
+                            const itemId = figure.dataset.archiveItem;
+                            const entry = itemId
+                                ? placementById.get(itemId)
+                                : undefined;
+
+                            if (!entry) {
+                                figure.hidden = true;
+                                figure.classList.add("hidden");
+                                figure.style.opacity = "";
+                                figure.style.transform = "";
+                                figure.style.visibility = "";
+                                return;
+                            }
+
+                            const { placement, index } = entry;
+                            figure.hidden = false;
+                            figure.classList.remove("hidden");
+                            figure.style.setProperty(
+                                "--item-left",
+                                `${placement.leftPct}%`,
+                            );
+                            figure.style.setProperty(
+                                "--item-top",
+                                `${placement.topPct}%`,
+                            );
+                            figure.style.setProperty(
+                                "--item-width",
+                                `${placement.widthPct}%`,
+                            );
+                            figure.style.order = String(index);
+                            figure.style.opacity = "";
+                            figure.style.transform = "";
+                            figure.style.visibility = "";
+                        });
+                        return;
+                    }
+
+                    const { gsap: gsapInstance, Flip: FlipPlugin } =
+                        await loadGsapFlip();
+                    if (
+                        signal.aborted ||
+                        requestId !== layoutRequestId ||
+                        gallery.dataset.activeLayout === filterKey
+                    ) {
+                        return;
+                    }
+
+                    const prevHeight = stage.getBoundingClientRect().height;
 
                     let activeLabel = filterKey;
                     let activeCount = String(layout.placements.length);
@@ -252,11 +369,6 @@ await Promise.all(
                             .replace("{filter}", activeLabel);
                     }
 
-                    const prefersReducedMotion = window.matchMedia(
-                        "(prefers-reduced-motion: reduce)",
-                    ).matches;
-                    const prevHeight = stage.getBoundingClientRect().height;
-
                     activeHeightTween?.kill();
                     activeHeightTween = null;
                     stage.style.height = "";
@@ -266,11 +378,11 @@ await Promise.all(
 
                     figures.forEach((figure) => {
                         if (figure.dataset.archiveLeaving === "true") {
-                            gsap.killTweensOf(figure);
+                            gsapInstance.killTweensOf(figure);
                             figure.hidden = true;
                             figure.classList.add("hidden");
                             delete figure.dataset.archiveLeaving;
-                            gsap.set(figure, {
+                            gsapInstance.set(figure, {
                                 clearProps: "opacity,transform,visibility",
                             });
                         }
@@ -296,9 +408,9 @@ await Promise.all(
                         );
                     });
 
-                    const state = prefersReducedMotion
-                        ? null
-                        : Flip.getState(figures, { props: "opacity" });
+                    const state = FlipPlugin.getState(figures, {
+                        props: "opacity",
+                    });
 
                     gallery.dataset.activeLayout = layout.key;
                     gallery.style.setProperty(
@@ -334,21 +446,12 @@ await Promise.all(
                             `${placement.widthPct}%`,
                         );
                         figure.style.order = String(index);
-
-                        if (prefersReducedMotion) {
-                            gsap.set(figure, {
-                                clearProps: "opacity,transform,visibility",
-                            });
-                        } else {
-                            figure.style.opacity = "1";
-                        }
+                        figure.style.opacity = "1";
                     });
-
-                    if (prefersReducedMotion || !state) return;
 
                     const nextHeight = gallery.getBoundingClientRect().height;
                     if (Math.abs(nextHeight - prevHeight) > 1) {
-                        activeHeightTween = gsap.fromTo(
+                        activeHeightTween = gsapInstance.fromTo(
                             stage,
                             { height: prevHeight },
                             {
@@ -363,7 +466,7 @@ await Promise.all(
                         );
                     }
 
-                    activeFlip = Flip.from(state, {
+                    activeFlip = FlipPlugin.from(state, {
                         targets: figures,
                         duration: 0.7,
                         ease: "power3.inOut",
@@ -372,7 +475,7 @@ await Promise.all(
                         prune: true,
                         absoluteOnLeave: true,
                         onEnter: (elements) =>
-                            gsap.fromTo(
+                            gsapInstance.fromTo(
                                 elements,
                                 { opacity: 0, y: 28, scale: 0.94 },
                                 {
@@ -392,7 +495,7 @@ await Promise.all(
                                 (el as HTMLElement).dataset.archiveLeaving =
                                     "true";
                             });
-                            return gsap.to(elements, {
+                            return gsapInstance.to(elements, {
                                 opacity: 0,
                                 y: -16,
                                 scale: 0.94,
@@ -404,7 +507,7 @@ await Promise.all(
                                     elements.forEach((el) => {
                                         const htmlEl = el as HTMLElement;
                                         delete htmlEl.dataset.archiveLeaving;
-                                        gsap.set(htmlEl, {
+                                        gsapInstance.set(htmlEl, {
                                             clearProps:
                                                 "opacity,transform,visibility",
                                         });
@@ -423,7 +526,7 @@ await Promise.all(
                         "click",
                         () => {
                             const key = button.dataset.archiveFilter;
-                            if (key) applyLayout(key);
+                            if (key) void applyLayout(key);
                         },
                         { signal },
                     );
@@ -432,7 +535,4 @@ await Promise.all(
     };
 
     document.addEventListener("astro:page-load", initArchive);
-    if (document.readyState !== "loading") {
-        initArchive();
-    }
 </script>

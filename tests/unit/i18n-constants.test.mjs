@@ -24,7 +24,7 @@ const repoRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../..",
 );
-const publicDir = path.join(repoRoot, "public");
+const assetImagesDir = path.join(repoRoot, "src/assets/images");
 
 function assertAllLocalesNonEmpty(localized, label, allowEmpty = false) {
     assert.ok(
@@ -290,7 +290,10 @@ describe("i18n constants and translations", () => {
                 assetPath.startsWith("/assets/"),
                 `Unexpected asset path prefix: ${assetPath}`,
             );
-            const diskPath = path.join(publicDir, assetPath.slice(1));
+            const diskPath = path.join(
+                assetImagesDir,
+                assetPath.slice("/assets/".length),
+            );
             assert.ok(
                 fs.existsSync(diskPath),
                 `Referenced asset does not exist on disk: ${assetPath}`,

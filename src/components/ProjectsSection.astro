@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import OptimizedPicture from "@/components/OptimizedPicture.astro";
 import {
     projects,
     type LocaleKey,
@@ -9,10 +9,6 @@ import {
 import { getLandingSection, type LandingSection } from "@/constants/sections";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
-import {
-    getPublicImageDimensions,
-    type PublicImageDimensions,
-} from "@/utils/imageDimensions";
 
 interface Props {
     lang: string;
@@ -23,29 +19,6 @@ const { lang, section } = Astro.props;
 const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
 const t = useTranslations(lang);
 const currentSection = section ?? getLandingSection(t, "projects");
-
-const projectAssetPaths = new Set<string>();
-for (const project of projects) {
-    if (typeof project.image === "string") projectAssetPaths.add(project.image);
-    for (const slide of project.gallery) {
-        if (typeof slide.src === "string") projectAssetPaths.add(slide.src);
-    }
-    for (const src of [
-        project.details.intro.image.src,
-        project.details.story.image.src,
-        project.details.closingImage.src,
-    ]) {
-        if (typeof src === "string") projectAssetPaths.add(src);
-    }
-}
-
-const imageDimensions = new Map<string, PublicImageDimensions>();
-await Promise.all(
-    Array.from(projectAssetPaths).map(async (assetPath) => {
-        const dims = await getPublicImageDimensions(assetPath);
-        if (dims) imageDimensions.set(assetPath, dims);
-    }),
-);
 
 const MIN_SLIDES_PER_TRACK = 4;
 
@@ -128,71 +101,56 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                                         groupIndex === 1 ? "true" : undefined
                                     }
                                 >
-                                    {trackSlides.map((slide, slideIndex) => {
-                                        const slideDims =
-                                            typeof slide.src === "string"
-                                                ? imageDimensions.get(slide.src)
-                                                : undefined;
-
-                                        return (
-                                            <div
-                                                data-project-extra-slide={
-                                                    groupIndex === 0 &&
-                                                    slideIndex > 0
-                                                        ? "true"
-                                                        : undefined
-                                                }
-                                                aria-hidden={
-                                                    groupIndex === 0 &&
-                                                    slideIndex > 0
-                                                        ? "true"
-                                                        : undefined
-                                                }
-                                                class={`h-full shrink-0 overflow-hidden ${getSlideAspectClass(slide.aspectRatio)} ${
-                                                    slide.src
-                                                        ? "bg-black"
-                                                        : "bg-neutral-900 dark:bg-neutral-800 border border-white/15 flex items-end p-4"
-                                                }`}
-                                            >
-                                                {typeof slide.src ===
-                                                "string" ? (
-                                                    <img
-                                                        src={slide.src}
-                                                        alt={
-                                                            groupIndex === 0
-                                                                ? slide.alt[
-                                                                      locale
-                                                                  ]
-                                                                : ""
-                                                        }
-                                                        width={slideDims?.width}
-                                                        height={
-                                                            slideDims?.height
-                                                        }
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        class="h-full w-full object-cover block"
-                                                    />
-                                                ) : slide.src ? (
-                                                    <Image
-                                                        src={slide.src}
-                                                        alt={
-                                                            groupIndex === 0
-                                                                ? slide.alt[
-                                                                      locale
-                                                                  ]
-                                                                : ""
-                                                        }
-                                                        class="h-full w-full object-cover block"
-                                                    />
-                                                ) : (
-                                                    <span class="text-[11px] font-bold text-white/75">
-                                                        {slide.alt[locale]}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
+                                    {trackSlides.map((slide, slideIndex) => (
+                                        <div
+                                            data-project-extra-slide={
+                                                groupIndex === 0 &&
+                                                slideIndex > 0
+                                                    ? "true"
+                                                    : undefined
+                                            }
+                                            aria-hidden={
+                                                groupIndex === 0 &&
+                                                slideIndex > 0
+                                                    ? "true"
+                                                    : undefined
+                                            }
+                                            class={`h-full shrink-0 overflow-hidden ${getSlideAspectClass(slide.aspectRatio)} ${
+                                                slide.src
+                                                    ? "bg-black"
+                                                    : "bg-neutral-900 dark:bg-neutral-800 border border-white/15 flex items-end p-4"
+                                            }`}
+                                        >
+                                            {slide.src ? (
+                                                <OptimizedPicture
+                                                    src={slide.src}
+                                                    alt={
+                                                        groupIndex === 0
+                                                            ? slide.alt[locale]
+                                                            : ""
+                                                    }
+                                                    widths={[
+                                                        400, 640, 960, 1280,
+                                                    ]}
+                                                    sizes="(max-width: 1023px) 90vw, 65vw"
+                                                    quality={78}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    fetchpriority={
+                                                        groupIndex === 0 &&
+                                                        slideIndex === 0
+                                                            ? undefined
+                                                            : "low"
+                                                    }
+                                                    class="h-full w-full object-cover block"
+                                                />
+                                            ) : (
+                                                <span class="text-[11px] font-bold text-white/75">
+                                                    {slide.alt[locale]}
+                                                </span>
+                                            )}
+                                        </div>
+                                    ))}
                                 </div>
                             ))}
                         </div>
@@ -282,9 +240,8 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                                                 : "bg-black dark:bg-neutral-900 border border-(--primary)/15 flex items-end p-4"
                                         }`}
                                     >
-                                        {typeof project.details.story.image
-                                            .src === "string" ? (
-                                            <img
+                                        {project.details.story.image.src ? (
+                                            <OptimizedPicture
                                                 src={
                                                     project.details.story.image
                                                         .src
@@ -293,32 +250,11 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                                                     project.details.story.image
                                                         .alt[locale]
                                                 }
-                                                width={
-                                                    imageDimensions.get(
-                                                        project.details.story
-                                                            .image.src,
-                                                    )?.width
-                                                }
-                                                height={
-                                                    imageDimensions.get(
-                                                        project.details.story
-                                                            .image.src,
-                                                    )?.height
-                                                }
+                                                widths={[400, 640, 800, 1080]}
+                                                sizes="(max-width: 1023px) 90vw, 45vw"
+                                                quality={78}
                                                 loading="lazy"
                                                 decoding="async"
-                                                class="h-full w-full object-cover block"
-                                            />
-                                        ) : project.details.story.image.src ? (
-                                            <Image
-                                                src={
-                                                    project.details.story.image
-                                                        .src
-                                                }
-                                                alt={
-                                                    project.details.story.image
-                                                        .alt[locale]
-                                                }
                                                 class="h-full w-full object-cover block"
                                             />
                                         ) : (
@@ -340,9 +276,8 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                                                 : "bg-black dark:bg-neutral-900 border border-(--primary)/15 flex items-end p-4"
                                         }`}
                                     >
-                                        {typeof project.details.intro.image
-                                            .src === "string" ? (
-                                            <img
+                                        {project.details.intro.image.src ? (
+                                            <OptimizedPicture
                                                 src={
                                                     project.details.intro.image
                                                         .src
@@ -351,32 +286,11 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                                                     project.details.intro.image
                                                         .alt[locale]
                                                 }
-                                                width={
-                                                    imageDimensions.get(
-                                                        project.details.intro
-                                                            .image.src,
-                                                    )?.width
-                                                }
-                                                height={
-                                                    imageDimensions.get(
-                                                        project.details.intro
-                                                            .image.src,
-                                                    )?.height
-                                                }
+                                                widths={[400, 640, 800, 1080]}
+                                                sizes="(max-width: 1023px) 90vw, 45vw"
+                                                quality={78}
                                                 loading="lazy"
                                                 decoding="async"
-                                                class="h-full w-full object-cover block"
-                                            />
-                                        ) : project.details.intro.image.src ? (
-                                            <Image
-                                                src={
-                                                    project.details.intro.image
-                                                        .src
-                                                }
-                                                alt={
-                                                    project.details.intro.image
-                                                        .alt[locale]
-                                                }
                                                 class="h-full w-full object-cover block"
                                             />
                                         ) : (
@@ -406,39 +320,19 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                                         : "bg-black dark:bg-neutral-900 border border-(--primary)/15 flex items-end p-4"
                                 }`}
                             >
-                                {typeof project.details.closingImage.src ===
-                                "string" ? (
-                                    <img
+                                {project.details.closingImage.src ? (
+                                    <OptimizedPicture
                                         src={project.details.closingImage.src}
                                         alt={
                                             project.details.closingImage.alt[
                                                 locale
                                             ]
                                         }
-                                        width={
-                                            imageDimensions.get(
-                                                project.details.closingImage
-                                                    .src,
-                                            )?.width
-                                        }
-                                        height={
-                                            imageDimensions.get(
-                                                project.details.closingImage
-                                                    .src,
-                                            )?.height
-                                        }
+                                        widths={[400, 768, 1200, 1600]}
+                                        sizes="90vw"
+                                        quality={78}
                                         loading="lazy"
                                         decoding="async"
-                                        class="h-full w-full object-cover block"
-                                    />
-                                ) : project.details.closingImage.src ? (
-                                    <Image
-                                        src={project.details.closingImage.src}
-                                        alt={
-                                            project.details.closingImage.alt[
-                                                locale
-                                            ]
-                                        }
                                         class="h-full w-full object-cover block"
                                     />
                                 ) : (
@@ -470,11 +364,23 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
 </section>
 
 <script>
-    import gsap from "gsap";
+    import type gsap from "gsap";
 
     type CardState = "collapsed" | "opening" | "expanded" | "closing";
+    type GsapInstance = typeof gsap;
+
+    interface ExpandedCardSync {
+        measure: () => number;
+        apply: (height: number) => void;
+    }
 
     let projectsAbortController: AbortController | null = null;
+    let gsapPromise: Promise<GsapInstance> | null = null;
+
+    const loadGsap = (): Promise<GsapInstance> => {
+        gsapPromise ??= import("gsap").then((mod) => mod.default);
+        return gsapPromise;
+    };
 
     const getCollapsedMediaSize = (heroWidth: number) => {
         const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
@@ -504,7 +410,7 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
         projectsAbortController = new AbortController();
         const { signal } = projectsAbortController;
 
-        const expandedCards = new Set<() => void>();
+        const expandedCards = new Set<ExpandedCardSync>();
         let resizeRafId: number | null = null;
 
         document
@@ -566,42 +472,52 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                 let marqueeTween: gsap.core.Tween | null = null;
                 let marqueeRamp: gsap.core.Tween | null = null;
 
-                const syncExpandedMediaHeight = () => {
-                    if (state !== "expanded") return;
-                    const { height } = getCollapsedMediaSize(hero.clientWidth);
-                    media.style.height = `${height}px`;
+                const expandedSync: ExpandedCardSync = {
+                    measure: () =>
+                        getCollapsedMediaSize(hero.clientWidth).height,
+                    apply: (height: number) => {
+                        if (state !== "expanded") return;
+                        media.style.height = `${height}px`;
+                    },
                 };
 
                 signal.addEventListener("abort", () => {
                     activeTl?.kill();
                     marqueeRamp?.kill();
                     marqueeTween?.kill();
-                    expandedCards.delete(syncExpandedMediaHeight);
+                    expandedCards.delete(expandedSync);
                 });
 
-                const openProject = () => {
+                const warmGsap = () => {
+                    void loadGsap();
+                };
+                openBtn.addEventListener("pointerenter", warmGsap, {
+                    once: true,
+                    passive: true,
+                    signal,
+                });
+                openBtn.addEventListener("focus", warmGsap, {
+                    once: true,
+                    passive: true,
+                    signal,
+                });
+
+                const openProject = async () => {
                     if (state !== "collapsed") return;
 
                     const prefersReducedMotion = window.matchMedia(
                         "(prefers-reduced-motion: reduce)",
                     ).matches;
-                    const { isDesktop } = getCollapsedMediaSize(
-                        hero.clientWidth,
-                    );
-
-                    const heroRect = hero.getBoundingClientRect();
-                    const mediaRect = media.getBoundingClientRect();
-                    const textRect = textBox.getBoundingClientRect();
 
                     state = "opening";
-                    openBtn.setAttribute("aria-expanded", "true");
-                    extraSlides.forEach((slide) => {
-                        slide.setAttribute("aria-hidden", "false");
-                    });
-
-                    const slideX = isEven ? -110 : 110;
 
                     if (prefersReducedMotion) {
+                        const mediaRect = media.getBoundingClientRect();
+
+                        openBtn.setAttribute("aria-expanded", "true");
+                        extraSlides.forEach((slide) => {
+                            slide.setAttribute("aria-hidden", "false");
+                        });
                         textBox.hidden = true;
                         caption.hidden = true;
                         media.style.aspectRatio = "auto";
@@ -610,10 +526,26 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                         media.classList.add("overflow-x-auto");
                         details.hidden = false;
                         state = "expanded";
-                        expandedCards.add(syncExpandedMediaHeight);
+                        expandedCards.add(expandedSync);
                         details.focus({ preventScroll: true });
                         return;
                     }
+
+                    const gsapInstance = await loadGsap();
+                    if (signal.aborted || state !== "opening") return;
+
+                    const { isDesktop } = getCollapsedMediaSize(
+                        hero.clientWidth,
+                    );
+                    const heroRect = hero.getBoundingClientRect();
+                    const mediaRect = media.getBoundingClientRect();
+                    const textRect = textBox.getBoundingClientRect();
+                    const slideX = isEven ? -110 : 110;
+
+                    openBtn.setAttribute("aria-expanded", "true");
+                    extraSlides.forEach((slide) => {
+                        slide.setAttribute("aria-hidden", "false");
+                    });
 
                     media.style.aspectRatio = "auto";
                     media.style.width = `${mediaRect.width}px`;
@@ -634,17 +566,17 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
 
                     details.hidden = false;
                     const targetDetailsHeight = detailsInner.offsetHeight;
-                    gsap.set(details, { height: 0, autoAlpha: 0 });
-                    gsap.set(detailsInner, { y: -28 });
+                    gsapInstance.set(details, { height: 0, autoAlpha: 0 });
+                    gsapInstance.set(detailsInner, { y: -28 });
 
-                    activeTl = gsap.timeline({
+                    activeTl = gsapInstance.timeline({
                         onComplete: () => {
                             activeTl = null;
                             media.style.width = "100%";
                             details.style.height = "auto";
                             hero.style.minHeight = "";
                             state = "expanded";
-                            expandedCards.add(syncExpandedMediaHeight);
+                            expandedCards.add(expandedSync);
                             details.focus({ preventScroll: true });
                         },
                     });
@@ -734,13 +666,13 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
 
                     activeTl.call(
                         () => {
-                            marqueeTween = gsap.to(track, {
+                            marqueeTween = gsapInstance.to(track, {
                                 xPercent: -50,
                                 duration: marqueeDuration,
                                 ease: "none",
                                 repeat: -1,
                             });
-                            marqueeRamp = gsap.fromTo(
+                            marqueeRamp = gsapInstance.fromTo(
                                 marqueeTween,
                                 { timeScale: 0 },
                                 {
@@ -755,49 +687,44 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                     );
                 };
 
-                const closeProject = () => {
+                const closeProject = async () => {
                     if (state !== "expanded") return;
 
                     state = "closing";
-                    expandedCards.delete(syncExpandedMediaHeight);
+                    expandedCards.delete(expandedSync);
 
                     const prefersReducedMotion = window.matchMedia(
                         "(prefers-reduced-motion: reduce)",
                     ).matches;
 
-                    if (article.getBoundingClientRect().top < 0) {
-                        article.scrollIntoView({
-                            behavior: prefersReducedMotion ? "auto" : "smooth",
-                            block: "start",
-                        });
-                    }
-
-                    marqueeRamp?.kill();
-                    marqueeRamp = null;
-                    const currentXPercent =
-                        Number(gsap.getProperty(track, "xPercent")) || 0;
-                    marqueeTween?.kill();
-                    marqueeTween = null;
-
-                    const slideX = isEven ? -110 : 110;
-
                     if (prefersReducedMotion) {
+                        const articleTop = article.getBoundingClientRect().top;
+
+                        marqueeRamp?.kill();
+                        marqueeRamp = null;
+                        marqueeTween?.kill();
+                        marqueeTween = null;
+
+                        if (articleTop < 0) {
+                            article.scrollIntoView({
+                                behavior: "auto",
+                                block: "start",
+                            });
+                        }
+
                         media.classList.remove("overflow-x-auto");
                         textBox.hidden = false;
                         caption.hidden = false;
                         details.hidden = true;
-                        gsap.set(
-                            [
-                                hero,
-                                media,
-                                textBox,
-                                caption,
-                                details,
-                                detailsInner,
-                            ],
-                            { clearProps: "all" },
-                        );
-                        gsap.set(track, { xPercent: 0 });
+                        [
+                            hero,
+                            media,
+                            textBox,
+                            caption,
+                            details,
+                            detailsInner,
+                        ].forEach((el) => el.removeAttribute("style"));
+                        track.style.transform = "";
                         openBtn.setAttribute("aria-expanded", "false");
                         extraSlides.forEach((slide) => {
                             slide.setAttribute("aria-hidden", "true");
@@ -807,11 +734,32 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                         return;
                     }
 
+                    const gsapInstance = await loadGsap();
+                    if (signal.aborted || state !== "closing") return;
+
+                    const articleTop = article.getBoundingClientRect().top;
                     const heroWidth = hero.clientWidth;
                     const detailsHeight =
                         details.getBoundingClientRect().height;
                     const currentMediaRect = media.getBoundingClientRect();
                     const target = getCollapsedMediaSize(heroWidth);
+
+                    if (articleTop < 0) {
+                        article.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                        });
+                    }
+
+                    marqueeRamp?.kill();
+                    marqueeRamp = null;
+                    const currentXPercent =
+                        Number(gsapInstance.getProperty(track, "xPercent")) ||
+                        0;
+                    marqueeTween?.kill();
+                    marqueeTween = null;
+
+                    const slideX = isEven ? -110 : 110;
 
                     details.style.height = `${detailsHeight}px`;
                     media.style.width = `${currentMediaRect.width}px`;
@@ -849,7 +797,7 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                             textBox.style.right = "0px";
                             textBox.style.left = "auto";
                         }
-                        gsap.set(textBox, { x: slideX, autoAlpha: 0 });
+                        gsapInstance.set(textBox, { x: slideX, autoAlpha: 0 });
                     } else {
                         textBox.style.position = "";
                         textBox.style.top = "";
@@ -861,14 +809,14 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                         targetTextHeight = textBox.offsetHeight;
                         textBox.style.height = "0px";
                         textBox.style.overflow = "hidden";
-                        gsap.set(textBox, { x: slideX, autoAlpha: 0 });
+                        gsapInstance.set(textBox, { x: slideX, autoAlpha: 0 });
                     }
 
-                    activeTl = gsap.timeline({
+                    activeTl = gsapInstance.timeline({
                         onComplete: () => {
                             activeTl = null;
                             details.hidden = true;
-                            gsap.set(
+                            gsapInstance.set(
                                 [
                                     hero,
                                     media,
@@ -881,7 +829,7 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                                     clearProps: "all",
                                 },
                             );
-                            gsap.set(track, { xPercent: 0 });
+                            gsapInstance.set(track, { xPercent: 0 });
                             openBtn.setAttribute("aria-expanded", "false");
                             extraSlides.forEach((slide) => {
                                 slide.setAttribute("aria-hidden", "true");
@@ -917,7 +865,7 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                             duration: settleDuration,
                             ease: "power2.inOut",
                             onComplete: () => {
-                                gsap.set(track, { xPercent: 0 });
+                                gsapInstance.set(track, { xPercent: 0 });
                             },
                         },
                         0,
@@ -979,8 +927,20 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                     );
                 };
 
-                openBtn.addEventListener("click", openProject, { signal });
-                closeBtn.addEventListener("click", closeProject, { signal });
+                openBtn.addEventListener(
+                    "click",
+                    () => {
+                        void openProject();
+                    },
+                    { signal },
+                );
+                closeBtn.addEventListener(
+                    "click",
+                    () => {
+                        void closeProject();
+                    },
+                    { signal },
+                );
             });
 
         window.addEventListener(
@@ -989,7 +949,13 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
                 if (resizeRafId !== null) return;
                 resizeRafId = window.requestAnimationFrame(() => {
                     resizeRafId = null;
-                    expandedCards.forEach((sync) => sync());
+                    const measurements = Array.from(expandedCards, (card) => ({
+                        card,
+                        height: card.measure(),
+                    }));
+                    for (const { card, height } of measurements) {
+                        card.apply(height);
+                    }
                 });
             },
             { signal },
@@ -1004,7 +970,4 @@ const getSlideAspectClass = (ratio?: ProjectAspectRatio): string => {
     };
 
     document.addEventListener("astro:page-load", initProjects);
-    if (document.readyState !== "loading") {
-        initProjects();
-    }
 </script>
