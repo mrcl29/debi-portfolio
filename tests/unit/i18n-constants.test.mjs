@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { aboutContent } from "@/constants/about";
 import { ARCHIVE_TAG_LABELS, archiveItems } from "@/constants/archive";
 import { introCarouselImages } from "@/constants/carousel";
+import { INTRO_PHOTO_INTERVAL_MS, introPhotos } from "@/constants/introPhotos";
 import { processSteps } from "@/constants/process";
 import { projects } from "@/constants/projects";
 import { services } from "@/constants/services";
@@ -242,6 +243,17 @@ describe("i18n constants and translations", () => {
         }
     });
 
+    it("configures intro photos slider with valid interval and localized alts", () => {
+        assert.equal(INTRO_PHOTO_INTERVAL_MS, 1000);
+        assert.ok(introPhotos.length > 0);
+        for (const photo of introPhotos) {
+            assertTranslatedFromSpanish(
+                photo.alt,
+                `introPhotos.${photo.id}.alt`,
+            );
+        }
+    });
+
     it("contains valid public asset paths across constants", () => {
         const assetPaths = [];
 
@@ -252,6 +264,9 @@ describe("i18n constants and translations", () => {
             if (typeof item.path === "string") assetPaths.push(item.path);
         }
         for (const item of introCarouselImages) {
+            if (typeof item.src === "string") assetPaths.push(item.src);
+        }
+        for (const item of introPhotos) {
             if (typeof item.src === "string") assetPaths.push(item.src);
         }
         for (const project of projects) {

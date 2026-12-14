@@ -79,7 +79,7 @@ describe("built static site smoke tests", () => {
         }
     });
 
-    it("renders localized landing pages with section IDs, SEO, single h1, and no about links", () => {
+    it("renders localized landing pages with section IDs, SEO, single h1, hero slider, and about links", () => {
         for (const lang of LOCALES) {
             const html = readDistFile(`${lang}/index.html`);
             assertSeoAndA11yBasics(
@@ -88,7 +88,18 @@ describe("built static site smoke tests", () => {
                 getHtmlLang(lang),
             );
             assert.ok(html.includes("<footer"));
-            assert.ok(!html.includes(`/${lang}/about/`));
+            assert.ok(
+                html.includes(`href="/${lang}/about/"`),
+                `dist/${lang}/index.html missing navbar link href="/${lang}/about/"`,
+            );
+            assert.ok(
+                html.includes('id="intro-photo-slider"'),
+                `dist/${lang}/index.html missing intro photo slider`,
+            );
+            assert.ok(
+                html.includes("hidden md:block"),
+                `dist/${lang}/index.html missing mobile-hidden hero overlay class`,
+            );
 
             for (const sectionId of LANDING_SECTION_IDS) {
                 assert.ok(

@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { introCarouselImages, type LocaleKey } from "@/constants/carousel";
+import { INTRO_PHOTO_INTERVAL_MS, introPhotos } from "@/constants/introPhotos";
 import { shortName, shortYear } from "@/constants/constants";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
@@ -19,7 +20,7 @@ const t = useTranslations(lang);
 
 const imageDimensions = new Map<string, PublicImageDimensions>();
 await Promise.all(
-    introCarouselImages.map(async (slide) => {
+    [...introPhotos, ...introCarouselImages].map(async (slide) => {
         if (typeof slide.src !== "string") return;
         const dims = await getPublicImageDimensions(slide.src);
         if (dims) imageDimensions.set(slide.src, dims);
@@ -45,14 +46,53 @@ const marqueeDuration = `${Math.max(18, trackSlides.length * 6)}s`;
     id="intro-1"
     class="relative overflow-x-clip w-full px-[5%] py-[5dvh] md:min-h-[calc(100dvh-4rem)] flex flex-col"
 >
-    <h1 class="pointer-events-none select-none absolute inset-x-0 top-[80%] -translate-y-1/2 z-10 pl-[3%] heading-upper text-secondary text-[clamp(2.75rem,11vw,150.8px)] md:text-[150.8px] leading-none whitespace-nowrap">
+    <h1 class="hidden md:block pointer-events-none select-none absolute inset-x-0 top-[80%] -translate-y-1/2 z-10 pl-[3%] heading-upper text-secondary text-[clamp(2.75rem,11vw,150.8px)] md:text-[150.8px] leading-none whitespace-nowrap">
         {shortName} // ©{shortYear}
     </h1>
     <div class="w-full flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
         <div
-            class="w-full md:w-[min(100%,calc((90dvh-4rem)*4/5))] aspect-4/5 self-start justify-self-start bg-black"
-            aria-hidden="true"
-        ></div>
+            id="intro-photo-slider"
+            data-interval={INTRO_PHOTO_INTERVAL_MS}
+            class="relative overflow-hidden w-full md:w-[min(100%,calc((90dvh-4rem)*4/5))] aspect-4/5 self-start justify-self-start bg-black"
+            aria-hidden={introPhotos.length === 0 ? "true" : undefined}
+        >
+            {introPhotos.map((photo, index) => {
+                const dims =
+                    typeof photo.src === "string"
+                        ? imageDimensions.get(photo.src)
+                        : undefined;
+
+                return (
+                    <div
+                        data-intro-slide
+                        aria-hidden={index === 0 ? "false" : "true"}
+                        class:list={[
+                            "absolute inset-0 h-full w-full transition-none",
+                            index === 0 ? "opacity-100" : "opacity-0",
+                        ]}
+                    >
+                        {typeof photo.src === "string" ? (
+                            <img
+                                src={photo.src}
+                                alt={photo.alt[locale]}
+                                width={dims?.width}
+                                height={dims?.height}
+                                loading="eager"
+                                decoding="async"
+                                fetchpriority={index === 0 ? "high" : undefined}
+                                class="h-full w-full object-cover"
+                            />
+                        ) : photo.src ? (
+                            <Image
+                                src={photo.src}
+                                alt={photo.alt[locale]}
+                                class="h-full w-full object-cover"
+                            />
+                        ) : null}
+                    </div>
+                );
+            })}
+        </div>
 
         <div class="w-full md:h-full grid grid-cols-1 md:grid-rows-[1fr_1fr] md:mt-15">
             <div class="flex flex-col gap-5">
@@ -159,3 +199,57 @@ const marqueeDuration = `${Math.max(18, trackSlides.length * 6)}s`;
         </h2>
     </div>
 </section>
+
+<script>
+    let introPhotoIntervalId: number | null = null;
+
+    const stopIntroPhotoSlider = () => {
+        if (introPhotoIntervalId !== null) {
+            window.clearInterval(introPhotoIntervalId);
+            introPhotoIntervalId = null;
+        }
+    };
+
+    const initIntroPhotoSlider = () => {
+        stopIntroPhotoSlider();
+
+        const slider = document.getElementById("intro-photo-slider");
+        if (!slider) return;
+
+        const slides = Array.from(
+            slider.querySelectorAll<HTMLElement>("[data-intro-slide]"),
+        );
+        if (slides.length < 2) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+
+        const parsedInterval = Number(slider.dataset.interval);
+        const intervalMs =
+            Number.isFinite(parsedInterval) && parsedInterval > 0
+                ? parsedInterval
+                : 1000;
+
+        let currentIndex = 0;
+
+        introPhotoIntervalId = window.setInterval(() => {
+            const previousSlide = slides[currentIndex];
+            currentIndex = (currentIndex + 1) % slides.length;
+            const nextSlide = slides[currentIndex];
+
+            previousSlide?.classList.remove("opacity-100");
+            previousSlide?.classList.add("opacity-0");
+            previousSlide?.setAttribute("aria-hidden", "true");
+
+            nextSlide?.classList.remove("opacity-0");
+            nextSlide?.classList.add("opacity-100");
+            nextSlide?.setAttribute("aria-hidden", "false");
+        }, intervalMs);
+    };
+
+    document.addEventListener("astro:before-swap", stopIntroPhotoSlider);
+    document.addEventListener("astro:page-load", initIntroPhotoSlider);
+    if (document.readyState !== "loading") {
+        initIntroPhotoSlider();
+    }
+</script>
