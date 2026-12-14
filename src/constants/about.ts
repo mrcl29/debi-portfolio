@@ -80,7 +80,7 @@ export interface AboutPageContent {
 
 export const aboutContent: AboutPageContent = {
     photo: {
-        src: undefined,
+        src: "/assets/cv.jpeg",
         alt: {
             es: "Retrato de Debora Milenova",
             en: "Portrait of Debora Milenova",

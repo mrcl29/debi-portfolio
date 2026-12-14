@@ -29,6 +29,11 @@ const isLandingPage =
 const getSectionHref = (sectionId: string) =>
     isLandingPage ? `#${sectionId}` : `/${currentLang}/#${sectionId}`;
 
+const aboutHref = `/${currentLang}/about/`;
+const isAboutPage =
+    normalizedPathname === `/${currentLang}/about` ||
+    normalizedPathname === `/${currentLang}/about/index.html`;
+
 const langOptions = (["es", "cat", "en"] as const).map((code) => ({
     code,
     label: languages[code],
@@ -63,6 +68,13 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                         {item.title}
                     </a>
                 ))}
+                <a
+                    href={aboutHref}
+                    aria-current={isAboutPage ? "page" : undefined}
+                    class="font-normal text-sm md:text-base text-(--primary) hover:text-secondary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                >
+                    {t.pages.about.title}
+                </a>
             </div>
 
             <div class="flex items-center gap-3 md:gap-4">
@@ -218,6 +230,16 @@ const langOptions = (["es", "cat", "en"] as const).map((code) => ({
                     </a>
                 </li>
             ))}
+            <li>
+                <a
+                    href={aboutHref}
+                    data-mobile-nav-link
+                    aria-current={isAboutPage ? "page" : undefined}
+                    class="block py-1 font-normal text-base text-(--primary) hover:text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                >
+                    {t.pages.about.title}
+                </a>
+            </li>
         </ul>
     </div>
 </header>
