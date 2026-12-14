@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import OptimizedPicture from "@/components/OptimizedPicture.astro";
 import {
     aboutContent,
     resolveLocalizedText,
@@ -7,7 +7,6 @@ import {
 } from "@/constants/about";
 import { defaultLang, languages } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
-import { getPublicImageDimensions } from "@/utils/imageDimensions";
 
 interface Props {
     lang: string;
@@ -16,7 +15,6 @@ interface Props {
 const { lang } = Astro.props;
 const locale = (lang in languages ? lang : defaultLang) as LocaleKey;
 const t = useTranslations(lang);
-const photoDimensions = await getPublicImageDimensions(aboutContent.photo.src);
 
 const sectionTitleClass =
     "heading-upper text-(--primary) text-[clamp(2.25rem,5vw,80px)] leading-[0.98] tracking-tight wrap-break-word";
@@ -31,21 +29,16 @@ const bodyTextClass =
         <!-- Left column -->
         <div class="w-full min-w-0 flex flex-col gap-14 md:gap-20">
             <figure class="w-full aspect-square overflow-hidden bg-black">
-                {typeof aboutContent.photo.src === "string" ? (
-                    <img
+                {aboutContent.photo.src ? (
+                    <OptimizedPicture
                         src={aboutContent.photo.src}
                         alt={aboutContent.photo.alt[locale]}
-                        width={photoDimensions?.width}
-                        height={photoDimensions?.height}
+                        widths={[360, 540, 800]}
+                        sizes="(max-width: 1023px) 90vw, 45vw"
+                        quality={80}
                         loading="eager"
                         fetchpriority="high"
                         decoding="async"
-                        class="h-full w-full object-cover block"
-                    />
-                ) : aboutContent.photo.src ? (
-                    <Image
-                        src={aboutContent.photo.src}
-                        alt={aboutContent.photo.alt[locale]}
                         class="h-full w-full object-cover block"
                     />
                 ) : (

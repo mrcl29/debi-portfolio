@@ -16,6 +16,9 @@ const site = rawSite.replace(/\/+$/, "");
 export default defineConfig({
     site,
     prefetch: true,
+    build: {
+        inlineStylesheets: "always",
+    },
     i18n: {
         defaultLocale: "es",
         locales: ["es", "en", "cat"],
